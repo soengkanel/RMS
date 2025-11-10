@@ -1,0 +1,39 @@
+{
+    "id": "ced3bb5f-25da-4b2c-8778-38ea4b4859a1",
+    "name": "NG Extension",
+    "publisher": "Next Generation Technology",
+    "version": "26.5.1025.0",
+    "brief": "",
+    "description": "",
+    "privacyStatement": "",
+    "EULA": "",
+    "help": "",
+    "url": "",
+    "logo": "",
+    "dependencies": [
+        {
+            "id": "b7174aae-753c-4e71-bacb-d973995dce5e",
+            "name": "_Exclude_ReportLayouts",
+            "publisher": "Microsoft",
+            "version": "26.0.0.0"
+        }
+    ],
+    "screenshots": [],
+    "platform": "26.0.0.0",
+    "application": "26.0.0.0",
+    "idRanges": [
+        {
+            "from": 50000,
+            "to": 65400
+        }
+    ],
+    "resourceExposurePolicy": {
+        "allowDebugging": true,               
+        "allowDownloadingSource": false,       
+        "includeSourceInSymbolFile": false    
+    },
+    "runtime": "15.1",
+    "features": [
+        "NoImplicitWith" 
+    ]
+}
