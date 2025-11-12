@@ -20,3 +20,4 @@ rad.json
 #Test results file
 TestResults.xml
 CLAUDE.md
+.claude/
