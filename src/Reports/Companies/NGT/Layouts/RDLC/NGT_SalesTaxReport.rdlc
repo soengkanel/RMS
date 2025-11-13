@@ -2709,7 +2709,17 @@
                             <Hidden>=(Fields!Description_Line.Value="" and Fields!Quantity_Line.Value="")</Hidden>
                           </Visibility>
                         </TablixMember>
-                        <TablixMember />
+                        <TablixMember>
+                          <Group Name="TotalGroup">
+                            <GroupExpressions>
+                              <GroupExpression>=1</GroupExpression>
+                            </GroupExpressions>
+                            <PageBreak>
+                              <BreakLocation>Start</BreakLocation>
+                              <Disabled>=Max(Fields!totalQuantity.Value) = 1</Disabled>
+                            </PageBreak>
+                          </Group>
+                        </TablixMember>
                         <TablixMember />
                         <TablixMember />
                         <TablixMember />
