@@ -4,10 +4,19 @@ codeunit 53503 "NGT_ReportHelper"
     var
         ReportID: Integer;
     begin
-        if CompanyName = 'NGT' then
-            if IsPv then ReportID := Report::COM_NGT_PaymentVoucher else ReportID := Report::COM_NGT_ReceiveVoucher
-        else
-            if IsPv then ReportID := Report::NGT_PaymentVoucher else ReportID := Report::NGT_ReceiveVoucher;
+        CompanyName := CompanyName.ToUpper();
+        if (CompanyName = 'NGT') or CompanyName.Contains('NGT DEMO') then begin
+            if IsPv then
+                ReportID := Report::COM_NGT_PaymentVoucher
+            else
+                ReportID := Report::COM_NGT_ReceiveVoucher;
+        end else begin
+            if IsPv then
+                ReportID := Report::NGT_PaymentVoucher
+            else
+                ReportID := Report::NGT_ReceiveVoucher;
+        end;
+
         RunReport(ReportID, GenJnlLine, Rec);
     end;
 
