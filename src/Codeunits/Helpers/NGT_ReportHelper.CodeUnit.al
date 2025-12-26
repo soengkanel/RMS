@@ -5,7 +5,7 @@ codeunit 53503 "NGT_ReportHelper"
         ReportID: Integer;
     begin
         CompanyName := CompanyName.ToUpper();
-        if (CompanyName = 'NGT') or CompanyName.Contains('NGT DEMO') then begin
+        if (CompanyName = 'NGT') or CompanyName.Contains('DEMO') then begin
             if IsPv then
                 ReportID := Report::COM_NGT_PaymentVoucher
             else
