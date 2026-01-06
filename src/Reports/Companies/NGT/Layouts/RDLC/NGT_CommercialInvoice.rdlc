@@ -2810,7 +2810,7 @@
                 <TablixMember>
                   <Group Name="Details" />
                   <Visibility>
-                    <Hidden>=Fields!Quantity_Line.Value =0</Hidden>
+                    <Hidden>=IsNothing(Fields!Quantity_Line.Value) Or Fields!Quantity_Line.Value = "" Or Fields!Quantity_Line.Value = "0"</Hidden>
                   </Visibility>
                 </TablixMember>
                 <TablixMember>

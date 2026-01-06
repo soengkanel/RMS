@@ -1,12 +1,12 @@
 {
-  "version": "26.5.1025.0",
+  "version": "27.1.104.0",
   "configurations": [
     {
       "name": "Microsoft cloud sandbox",
       "request": "launch",
       "type": "al",
       "environmentType": "Sandbox",
-      "environmentName": "DEV",
+      "environmentName": "PRE",
       "startupObjectId": 22,
       "startupObjectType": "Page",
       "breakOnError": "All",
@@ -21,7 +21,7 @@
       "request": "launch",
       "type": "al",
       "environmentType": "Sandbox",
-      "environmentName": "DEV",
+      "environmentName": "PRE",
       "tenant": "6021bd3c-e954-4a88-a8b2-b9fe8cb8b75d"
     }
   ]
