@@ -4394,8 +4394,14 @@ End Function</Code>
         <Field Name="GenJnlLineFilter">
           <DataField>GenJnlLineFilter</DataField>
         </Field>
+        <Field Name="GenJnlTemplForceDocBal">
+          <DataField>GenJnlTemplForceDocBal</DataField>
+        </Field>
         <Field Name="GenJnlLineFilterTableCaption">
           <DataField>GenJnlLineFilterTableCaption</DataField>
+        </Field>
+        <Field Name="USText001">
+          <DataField>USText001</DataField>
         </Field>
         <Field Name="Number_Integer">
           <DataField>Number_Integer</DataField>
