@@ -1212,7 +1212,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!lineSequenceNumber.Value</Value>
+                                  <Value>=IIF(IsNothing(Fields!Quantity_Line.Value) Or Fields!Quantity_Line.Value = "" Or Fields!Quantity_Line.Value = "0", "", Fields!lineSequenceNumber.Value)</Value>
                                   <Style>
                                     <FontFamily>Calibri</FontFamily>
                                     <FontSize>9pt</FontSize>
@@ -1251,7 +1251,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!ItemNo_Line.Value</Value>
+                                  <Value>=IIF(IsNothing(Fields!Quantity_Line.Value) Or Fields!Quantity_Line.Value = "" Or Fields!Quantity_Line.Value = "0", "", Fields!ItemNo_Line.Value)</Value>
                                   <Style>
                                     <FontFamily>Calibri</FontFamily>
                                     <FontSize>9pt</FontSize>
@@ -1300,7 +1300,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=IIF(Max(Fields!Comment.Value=""),"",Replace(Fields!Comment.Value, "\", Chr(10) &amp; Chr(13)))</Value>
+                                  <Value>=IIF(IsNothing(Fields!Comment.Value) Or CStr(Fields!Comment.Value) = "", "", Replace(CStr(Fields!Comment.Value), "\", Chr(13) &amp; Chr(10)))</Value>
                                   <Style>
                                     <FontFamily>Calibri</FontFamily>
                                     <FontSize>9pt</FontSize>
@@ -1402,7 +1402,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!UnitPrice.Value</Value>
+                                  <Value>=IIF(Fields!Quantity_Line.Value="", "", Fields!UnitPriceInclVAT_Line.Value)</Value>
                                   <Style>
                                     <FontFamily>Calibri</FontFamily>
                                     <FontSize>9pt</FontSize>
@@ -1437,7 +1437,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!Quantity_Line.Value*Fields!UnitPrice.Value</Value>
+                                  <Value>=IIF(Fields!Quantity_Line.Value="", "", Fields!AmountIncludingVAT_Line.Value)</Value>
                                   <Style>
                                     <FontFamily>Calibri</FontFamily>
                                     <FontSize>9pt</FontSize>
@@ -1623,7 +1623,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Format(Max(Fields!TotalSubTotal.Value),"#,##0.00")</Value>
+                                  <Value>=Format(Max(Fields!TotalSubTotalInclVAT.Value),"#,##0.00")</Value>
                                   <Style>
                                     <FontFamily>Calibri</FontFamily>
                                     <FontSize>9pt</FontSize>
@@ -2090,7 +2090,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Format(Max(Fields!TotalSubTotalMinusInvoiceDiscount.Value),"#,##0.00")</Value>
+                                  <Value>=Format(Max(Fields!TotalAmountIncludingVAT.Value),"#,##0.00")</Value>
                                   <Style>
                                     <FontFamily>Calibri</FontFamily>
                                     <FontSize>9pt</FontSize>
@@ -2810,7 +2810,7 @@
                 <TablixMember>
                   <Group Name="Details" />
                   <Visibility>
-                    <Hidden>=Fields!Quantity_Line.Value =0</Hidden>
+                    <Hidden>=(IsNothing(Fields!Quantity_Line.Value) Or Fields!Quantity_Line.Value = "" Or Fields!Quantity_Line.Value = "0") And (IsNothing(Fields!Description_Line.Value) Or Trim(Fields!Description_Line.Value) = "") And (IsNothing(Fields!Description_2.Value) Or Trim(Fields!Description_2.Value) = "")</Hidden>
                   </Visibility>
                 </TablixMember>
                 <TablixMember>
@@ -4622,6 +4622,12 @@ AADIRsQGAAAAAAAAAABANiI2AAAAAAAAAAAAshGxAQAAAAAAAAAAkI2IDQAAAAAAAAAAgGxEbAAAAAAA
         <Field Name="UnitPriceFormat">
           <DataField>UnitPriceFormat</DataField>
         </Field>
+        <Field Name="UnitPriceInclVAT_Line">
+          <DataField>UnitPriceInclVAT_Line</DataField>
+        </Field>
+        <Field Name="UnitPriceInclVAT_LineFormat">
+          <DataField>UnitPriceInclVAT_LineFormat</DataField>
+        </Field>
         <Field Name="UnitOfMeasure">
           <DataField>UnitOfMeasure</DataField>
         </Field>
@@ -4945,6 +4951,12 @@ AADIRsQGAAAAAAAAAABANiI2AAAAAAAAAAAAshGxAQAAAAAAAAAAkI2IDQAAAAAAAAAAgGxEbAAAAAAA
         </Field>
         <Field Name="TotalSubTotalFormat">
           <DataField>TotalSubTotalFormat</DataField>
+        </Field>
+        <Field Name="TotalSubTotalInclVAT">
+          <DataField>TotalSubTotalInclVAT</DataField>
+        </Field>
+        <Field Name="TotalSubTotalInclVATFormat">
+          <DataField>TotalSubTotalInclVATFormat</DataField>
         </Field>
         <Field Name="TotalLineAmountDiscount">
           <DataField>TotalLineAmountDiscount</DataField>

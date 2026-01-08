@@ -15,12 +15,12 @@
             "id": "b7174aae-753c-4e71-bacb-d973995dce5e",
             "name": "_Exclude_ReportLayouts",
             "publisher": "Microsoft",
-            "version": "26.0.0.0"
+            "version": "27.0.0.0"
         }
     ],
     "screenshots": [],
-    "platform": "26.0.0.0",
-    "application": "26.0.0.0",
+    "platform": "27.0.0.0",
+    "application": "27.0.0.0",
     "idRanges": [
         {
             "from": 50000,
@@ -32,7 +32,7 @@
         "allowDownloadingSource": false,       
         "includeSourceInSymbolFile": false    
     },
-    "runtime": "15.1",
+    "runtime": "16.0",
     "features": [
         "NoImplicitWith" 
     ]

@@ -596,6 +596,11 @@ report 60161 "COM_NGT_SalesInvoice"
                     AutoFormatExpression = GetCurrencyCode();
                     AutoFormatType = 2;
                 }
+                column(UnitPriceInclVAT_Line; UnitPriceInclVAT)
+                {
+                    AutoFormatExpression = GetCurrencyCode();
+                    AutoFormatType = 2;
+                }
                 column(UnitOfMeasure; "Unit of Measure")
                 {
                 }
@@ -731,6 +736,14 @@ report 60161 "COM_NGT_SalesInvoice"
                     VATAmountLine."Invoice Discount Amount" := "Inv. Discount Amount";
                     VATAmountLine."VAT Clause Code" := "VAT Clause Code";
                     VATAmountLine.InsertLine();
+
+                    if Quantity <> 0 then
+                        UnitPriceInclVAT := Round("Amount Including VAT" / Quantity, 0.01)
+                    else
+                        UnitPriceInclVAT := 0;
+
+                    TotalSubTotalInclVAT += "Amount Including VAT";
+
                     TransHeaderAmount += PrevLineAmount;
                     PrevLineAmount := "Line Amount";
                     TotalSubTotal += "Line Amount" + "Line Discount Amount";
@@ -792,6 +805,7 @@ report 60161 "COM_NGT_SalesInvoice"
                     TransHeaderAmount := 0;
                     PrevLineAmount := 0;
                     FirstLineHasBeenOutput := false;
+                    UnitPriceInclVAT := 0;
                     DummyCompanyInfo.Picture := CompanyInfo.Picture;
                     OnAfterLineOnPreDataItem(Header, Line);
                 end;
@@ -846,7 +860,7 @@ report 60161 "COM_NGT_SalesInvoice"
                 column(InvoiceDiscountBaseAmount_VATAmountLine_Lbl; FieldCaption("Inv. Disc. Base Amount"))
                 {
                 }
-                column(LineAmount_VatAmountLine; ("Line Amount" + "Line Amount"))
+                column(LineAmount_VatAmountLine; "Line Amount")
                 {
                     AutoFormatExpression = Header."Currency Code";
                     AutoFormatType = 1;
@@ -1123,6 +1137,11 @@ report 60161 "COM_NGT_SalesInvoice"
                     AutoFormatExpression = Header."Currency Code";
                     AutoFormatType = 1;
                 }
+                column(TotalSubTotalInclVAT; TotalSubTotalInclVAT)
+                {
+                    AutoFormatExpression = Header."Currency Code";
+                    AutoFormatType = 1;
+                }
                 column(TotalLineAmountDiscount; TotalLineAmountDiscount)
                 {
                     AutoFormatExpression = Header."Currency Code";
@@ -1215,6 +1234,7 @@ report 60161 "COM_NGT_SalesInvoice"
                         RemainingAmountTxt := '';
                 OnAfterGetSalesHeader(Header);
                 TotalSubTotal := 0;
+                TotalSubTotalInclVAT := 0;
                 TotalInvDiscAmount := 0;
                 TotalAmount := 0;
                 TotalAmountVAT := 0;
@@ -1440,6 +1460,7 @@ report 60161 "COM_NGT_SalesInvoice"
         ShowShippingAddr: Boolean;
         LogInteraction: Boolean;
         TotalSubTotal: Decimal;
+        TotalSubTotalInclVAT: Decimal;
         TotalAmount: Decimal;
         TotalAmountInclVAT: Decimal;
         TotalAmountVAT: Decimal;
@@ -1493,6 +1514,8 @@ report 60161 "COM_NGT_SalesInvoice"
         codCustSKU: Code[20];
         TotalLineAmountDiscount: Decimal;
         cCalcuatePlt: Boolean;//20230730 thomas
+
+        UnitPriceInclVAT: Decimal;
 
     local procedure InitLogInteraction()
     begin
