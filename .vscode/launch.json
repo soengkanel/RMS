@@ -6,7 +6,7 @@
       "request": "launch",
       "type": "al",
       "environmentType": "Sandbox",
-      "environmentName": "PRE",
+      "environmentName": "FC_TC",
       "startupObjectId": 22,
       "startupObjectType": "Page",
       "breakOnError": "All",
@@ -21,7 +21,7 @@
       "request": "launch",
       "type": "al",
       "environmentType": "Sandbox",
-      "environmentName": "PRE",
+      "environmentName": "FC_TC",
       "tenant": "6021bd3c-e954-4a88-a8b2-b9fe8cb8b75d"
     }
   ]
