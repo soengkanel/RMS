@@ -1,0 +1,274 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Access Restricted - {{ system_title }}{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+/* Ultra Minimal Permission Denied Page */
+.permission-container {
+    max-width: 500px;
+    margin: 1.5rem auto;
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.permission-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.permission-icon {
+    font-size: 2.5rem;
+    color: #f59e0b;
+    margin-bottom: 0.75rem;
+}
+
+.permission-title {
+    color: #dc2626;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.permission-subtitle {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.access-message {
+    background: #fef3c7;
+    border: 1px solid #fbbf24;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.access-message-title {
+    color: #92400e;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.access-message-text {
+    color: #78350f;
+    line-height: 1.4;
+}
+
+.suggestions {
+    background: #f0f9ff;
+    border: 1px solid #7dd3fc;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.suggestions-title {
+    color: #0c4a6e;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+}
+
+.suggestions-title i {
+    margin-right: 0.5rem;
+}
+
+.suggestions-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.suggestions-list li {
+    color: #0f172a;
+    padding: 0.25rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+    line-height: 1.4;
+}
+
+.suggestions-list li:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #0c4a6e;
+    font-weight: bold;
+}
+
+.user-info {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+}
+
+.user-info-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    color: #64748b;
+}
+
+.user-info-label {
+    font-weight: 500;
+    color: #475569;
+}
+
+.actions {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.btn {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    margin: 0.25rem;
+    text-decoration: none;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+    color: white;
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+    color: white;
+    text-decoration: none;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #374151;
+    border: 1px solid #d1d5db;
+}
+
+.btn-outline:hover {
+    background: #f9fafb;
+    color: #374151;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .permission-container {
+        margin: 1rem;
+        padding: 1rem;
+    }
+    
+    .permission-icon {
+        font-size: 2rem;
+    }
+    
+    .permission-title {
+        font-size: 1.25rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="permission-container">
+    <div class="permission-header">
+        <div class="permission-icon">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <h1 class="permission-title">Access Restricted</h1>
+        <p class="permission-subtitle">You don't have permission to access this feature</p>
+    </div>
+
+    <div class="access-message">
+        <div class="access-message-title">Permission Required</div>
+        <div class="access-message-text">
+            You need permission to <strong>{{ required_permission }}</strong> to access <strong>{{ feature_name }}</strong>.
+            {% if current_role and current_role.role %}
+                Your current role is <strong>{{ current_role.role.name }}</strong>, which doesn't include the necessary permissions.
+            {% else %}
+                You don't currently have a role assigned that includes the necessary permissions.
+            {% endif %}
+        </div>
+    </div>
+
+    {% if suggestions %}
+    <div class="suggestions">
+        <div class="suggestions-title">
+            <i class="fas fa-lightbulb"></i> What you can do
+        </div>
+        <ul class="suggestions-list">
+            {% for suggestion in suggestions %}
+            <li>{{ suggestion }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="user-info">
+        <div class="user-info-grid">
+            <span class="user-info-label">User:</span>
+            <span>{{ user.username }}</span>
+            
+            <span class="user-info-label">Name:</span>
+            <span>{{ user.get_full_name|default:"Not set" }}</span>
+            
+            <span class="user-info-label">Email:</span>
+            <span>{{ user.email|default:"Not set" }}</span>
+            
+            <span class="user-info-label">Role:</span>
+            <span>{% if current_role and current_role.role %}{{ current_role.role.name }}{% else %}No role assigned{% endif %}</span>
+            
+            <span class="user-info-label">Path:</span>
+            <span>{{ path }}</span>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'dashboard:home' %}" class="btn btn-primary">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+        <button onclick="history.back()" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+        {% if user.is_authenticated %}
+        <a href="{% url 'user_management:user_profile' %}" class="btn btn-outline">
+            <i class="fas fa-user"></i> Profile
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Show a toast message as well
+    if (typeof toast !== 'undefined') {
+        toast.error('Access denied: You don\'t have permission to access {{ feature_name }}');
+    }
+});
+</script>
+{% endblock %} 

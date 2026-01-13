@@ -1,0 +1,896 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Employees - HR Management{% endblock %}
+
+{% block main_class %}col-md-10 ms-sm-auto col-lg-10{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Ultra-Minimal Design System - Employees */
+    .page-header {
+        padding: 6px 0;
+        margin-bottom: 12px;
+    }
+
+    .page-header h2 {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0;
+        color: #1a1a1a;
+    }
+
+    /* Ultra-Minimal search filters */
+    .search-filters {
+        background: #f8fafb;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 8px;
+        margin-bottom: 12px;
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr auto;
+        gap: 8px;
+        align-items: end;
+    }
+
+    .form-label {
+        font-size: 10px !important;
+        margin-bottom: 3px !important;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 11px !important;
+        padding: 4px 6px !important;
+        height: auto !important;
+        border-radius: 3px;
+        border: 1px solid #d1d5db;
+        line-height: 1.4;
+        background: white;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        outline: none;
+    }
+
+    /* Ultra-Minimal Button System */
+    .btn-modern {
+        font-size: 11px;
+        font-weight: 500;
+        border-radius: 3px;
+        padding: 4px 8px;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    /* Primary Button - Light Blue */
+    .btn-primary-modern {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-primary-modern:hover {
+        background: #2563eb;
+        color: white;
+    }
+
+    /* Secondary Button - Dark */
+    .btn-secondary-modern {
+        background: #374151;
+        color: white;
+    }
+
+    .btn-secondary-modern:hover {
+        background: #1f2937;
+        color: white;
+    }
+
+    /* Outline Button - White with Blue Border */
+    .btn-outline-modern {
+        background: white;
+        color: #3b82f6;
+        border: 1px solid #3b82f6;
+    }
+
+    .btn-outline-modern:hover {
+        background: #3b82f6;
+        color: white;
+    }
+
+    /* Danger Button */
+    .btn-danger-modern {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-danger-modern:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    /* Light Button */
+    .btn-light-modern {
+        background: #f8fafb;
+        color: #374151;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-light-modern:hover {
+        background: #e2e8f0;
+        color: #1f2937;
+    }
+
+    /* Small Button Variant */
+    .btn-sm-modern {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+
+    /* Ultra-Minimal stats */
+    .stats-row {
+        margin-bottom: 12px;
+    }
+
+    .stat-item {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 8px;
+        text-align: center;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-number {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin: 0;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        color: #6b7280;
+        margin: 2px 0 0 0;
+        text-transform: uppercase;
+        font-weight: 500;
+    }
+
+    /* View Toggle Styles */
+    .view-toggle {
+        display: flex;
+        gap: 0;
+        margin-left: 12px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+    }
+
+    .view-toggle .btn {
+        padding: 6px 10px;
+        border: none;
+        background: white;
+        color: #6b7280;
+        font-size: 12px;
+        margin: 0;
+        border-radius: 10px;
+
+
+    }
+
+    .view-toggle .btn.active {
+        background: linear-gradient(180deg, #4B91F7 0%, #367AF6 100%);
+        background-origin: border-box;
+        box-shadow: 0px 0.5px 1.5px rgba(54, 122, 246, 0.25), inset 0px 0.8px 0px -0.25px rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(3, 97, 190, 0.15);
+        color: white;
+    }
+
+    .view-toggle .btn:hover:not(.active) {
+        color: #374151;
+    }
+
+    /* Grid View - Modern Cards */
+    .employee-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 12px;
+    }
+
+    .modern-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 16px;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .modern-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .modern-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .modern-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin: 0;
+    }
+
+    .status-badge {
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-active {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+
+    .status-leave {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-suspended {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-inactive {
+        background-color: #f3f4f6;
+        color: #374151;
+    }
+
+    /* ID Card Status Badges */
+    .status-no-card {
+        background-color: #f3f4f6;
+        color: #6b7280;
+    }
+
+    .status-pending {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-approved {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-printed {
+        background-color: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .status-delivered {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+
+    .status-expired {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-lost {
+        background-color: #fef2f2;
+        color: #7f1d1d;
+    }
+
+    .status-damaged {
+        background-color: #fef2f2;
+        color: #7f1d1d;
+    }
+
+    .modern-card-body {
+        margin-bottom: 12px;
+    }
+
+    .modern-text {
+        font-size: 12px;
+        color: #6b7280;
+        margin: 4px 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .modern-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .modern-stat {
+        background: #f8fafb;
+        border-radius: 4px;
+        padding: 8px;
+        text-align: center;
+    }
+
+    .modern-stat-number {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1a1a1a;
+        display: block;
+    }
+
+    .modern-stat-label {
+        font-size: 10px;
+        color: #6b7280;
+        text-transform: uppercase;
+        font-weight: 500;
+        margin-top: 2px;
+    }
+
+    .modern-card-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    /* Employee Avatar */
+    .employee-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .employee-photo {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 8px;
+    }
+
+    /* List View - Modern Items */
+    .list-view .modern-table-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .table {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .table th {
+        font-size: 11px;
+        font-weight: 600;
+        color: #374151;
+        background: #f8fafb;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 8px 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafb;
+    }
+
+    .employee-avatar-list {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 11px;
+    }
+
+    .employee-photo-list {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .employee-details h6 {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin: 0;
+    }
+
+    .employee-details p {
+        font-size: 11px;
+        color: #6b7280;
+        margin: 2px 0 0 0;
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6b7280;
+    }
+
+    .empty-state i {
+        font-size: 32px;
+        color: #d1d5db;
+        margin-bottom: 12px;
+    }
+
+    .empty-state h6 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        font-size: 12px;
+        margin-bottom: 16px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .filter-row {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .stats-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .employee-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* View toggle states */
+    .view-content {
+        display: none;
+    }
+
+    .view-content.active {
+        display: block;
+    }
+
+    /* Compact Pagination */
+    .pagination-compact {
+        margin: 12px 0 0 0;
+        justify-content: center;
+    }
+
+    .pagination-compact .page-item {
+        margin: 0 1px;
+    }
+
+    .pagination-compact .page-link {
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 8px;
+        min-width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #3b82f6;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        text-decoration: none;
+    }
+
+    .pagination-compact .page-link:hover {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+    }
+
+    .pagination-compact .page-item.active .page-link {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        color: white;
+        font-weight: 600;
+    }
+
+    .pagination-compact .page-item.disabled .page-link {
+        color: #9ca3af;
+        background: #f9fafb;
+        border-color: #e5e7eb;
+        cursor: not-allowed;
+    }
+
+    .pagination-compact .page-item.disabled .page-link:hover {
+        box-shadow: none;
+        background: #f9fafb;
+        color: #9ca3af;
+        border-color: #e5e7eb;
+    }
+
+    .pagination-compact .page-nav {
+        font-size: 10px;
+        padding: 4px 6px;
+        min-width: auto;
+    }
+
+    @media (max-width: 768px) {
+        .pagination-compact .page-link {
+            font-size: 10px;
+            padding: 3px 6px;
+            min-width: 24px;
+            height: 24px;
+        }
+
+        .pagination-compact .page-nav {
+            padding: 3px 5px;
+        }
+
+        .pagination-compact .page-text {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hidden CSRF token for AJAX requests -->
+{% csrf_token %}
+
+<div class="container-fluid px-3">
+    <!-- Compact Page Header -->
+    <div class="page-header d-flex justify-content-between align-items-center pb-3">
+        <div>
+            <h2>Employees Management</h2>
+        </div>
+        <div class="d-flex align-items-center space-x-3">
+            <a href="{% url 'hr:employee_create' %}" class="button-min-primary">
+                <div class="space-x-1">
+                    <i class="fa fa-plus text-xs"></i>
+                    <span class="font-medium">Add</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Compact Stats -->
+    <div class="row stats-row my-3">
+        <div class="col-3">
+            <div class=" rounded-xl bg-white border px-3 py-2 shadow-sm text-center">
+                <div class="stat-number">{{ total_count }}</div>
+                <div class="stat-label">Total Employees</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="rounded-xl bg-white border px-3 py-2 shadow-sm text-center">
+                <div class="stat-number">{{ employees|length }}</div>
+                <div class="stat-label">Current Page</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="rounded-xl bg-white border px-3 py-2 shadow-sm text-center">
+                <div class="stat-number">{{ active_count|default:"0" }}</div>
+                <div class="stat-label">Active</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="rounded-xl bg-white border px-3 py-2 shadow-sm text-center">
+                <div class="stat-number">{{ departments_count|default:"0" }}</div>
+                <div class="stat-label">Departments</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact Search and Filters -->
+    <div class="rounded-xl bg-white border px-3 py-2">
+        <form method="get" class="flex justify-between items-end space-x-4 pb-2">
+            <div class="w-full">
+                <label for="search" class="form-label">Search Employees</label>
+                {{ search_form.search }}
+            </div>
+            <div class="w-full">
+                <label for="department" class="form-label">Department</label>
+                {{ search_form.department }}
+            </div>
+            <div class="w-full">
+                <label for="status" class="form-label">Status</label>
+                {{ search_form.employment_status }}
+            </div>
+            <div class="w-full">
+                <label for="gender" class="form-label">Gender</label>
+                {{ search_form.gender }}
+            </div>
+            <div class="flex space-x-2 items-end">
+                <button type="submit" class="button-min-primary py-1">
+
+                    <div class="flex items-center space-x-1">
+                        <i class="bi bi-search" style="font-size:10px;"></i>
+                        <span class="font-medium">Filter</span>
+                    </div>
+                </button>
+                {% if request.GET %}
+                <a href="{% url 'hr:employee_list' %}" class="button-min-default py-1">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+        {% if request.GET %}
+        <div class="mt-2">
+            <span style="font-size: 11px; color: #6b7280;">{{ total_count }} employee{{ total_count|pluralize }}
+                found</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- List View -->
+    <div id="list-view" class="mt-4">
+        {% if employees %}
+        <div class="modern-table-container">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>ID</th>
+                            <th>ID Card</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Status</th>
+                            <th>Hire Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in employees %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if employee.has_photo %}
+                                    <img src="{{ employee.photo_url }}" 
+                                         alt="{{ employee.get_full_name }}"
+                                         class="employee-photo-list me-2"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                    <div class="employee-avatar-list me-2" style="display: none;">
+                                        {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
+                                    </div>
+                                    {% else %}
+                                    <div class="employee-avatar-list me-2">
+                                        {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
+                                    </div>
+                                    {% endif %}
+                                    <div class="employee-details">
+                                        <h6>{{ employee.get_full_name }}</h6>
+                                        <p>{{ employee.email|default:"No email" }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="employee-details">
+                                    <h6>{{ employee.employee_id }}</h6>
+                                    <p>{{ employee.gender|default:"Not specified" }}</p>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="employee-details">
+                                    {% with card_info=employee.id_card_info %}
+                                    {% if card_info.status == 'no_card' %}
+                                    <span class="status-badge status-no-card">{{ card_info.display }}</span>
+                                    {% else %}
+                                    <span class="status-badge {{ card_info.badge_class }}">{{ card_info.display }}</span>
+                                    {% if card_info.card_number %}
+                                    <p style="font-size: 10px; color: #6b7280; margin: 2px 0 0 0;">{{ card_info.card_number }}</p>
+                                    {% endif %}
+                                    {% endif %}
+                                    {% endwith %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="employee-details">
+                                    <h6>{{ employee.department.name|default:"No Department" }}</h6>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="employee-details">
+                                    <h6>{{ employee.position.name|default:"No Position" }}</h6>
+                                </div>
+                            </td>
+                            <td>
+                                {% if employee.employment_status == 'active' %}
+                                <span class="status-badge status-active">Active</span>
+                                {% elif employee.employment_status == 'on_leave' %}
+                                <span class="status-badge status-leave">On Leave</span>
+                                {% elif employee.employment_status == 'suspended' %}
+                                <span class="status-badge status-suspended">Suspended</span>
+                                {% else %}
+                                <span class="status-badge status-inactive">{{ employee.get_employment_status_display
+                                    }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="employee-details">
+                                    <h6>{{ employee.hire_date|date:"d/m/Y" }}</h6>
+                                    <p>{{ employee.hire_date|timesince }} ago</p>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'hr:employee_detail' employee.pk %}"
+                                        class="btn-sm-modern button-min-default" style="border-radius:9px;">
+                                        <i class="bi bi-eye "></i>
+                                    </a>
+                                    {% if perms.hr.change_employee %}
+                                    <a href="{% url 'hr:employee_update' employee.pk %}"
+                                        class="button-min-default  btn-sm-modern" style="border-radius:9px;">
+                                        <i class="bi bi-pencil "></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if perms.hr.delete_employee %}
+                                    <button type="button" class="button-min-default  btn-sm-modern delete-btn"
+                                        data-delete-url="{% url 'hr:employee_delete' employee.pk %}"
+                                        data-delete-title="Delete Employee?"
+                                        data-delete-name="{{ employee.get_full_name }}" style="border-radius:9px;">
+                                        <i class="bi bi-trash text-red-500"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-people"></i>
+            <h6>No Employees Found</h6>
+            <p>
+                {% if request.GET %}
+                No employees match your search criteria.
+                {% else %}
+                Get started by adding your first employee.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Compact Pagination with Per-Page Selector -->
+    <!-- DEBUG: Count={{ employees.paginator.count }}, Per-page={{ per_page }}, Has_other_pages={{ employees.has_other_pages }} -->
+    <!-- DEBUG: per_page type: {{ per_page|length }}, per_page value: '{{ per_page }}' -->
+    {% if employees %}
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+        <!-- Per-Page Selector -->
+        <div class="d-flex align-items-center">
+            <span style="font-size: 11px; color: #6b7280; margin-right: 8px;">Show:</span>
+            <select class="form-select form-select-sm rounded" style="width: auto; font-size: 11px; padding: 4px 8px;"
+                onchange="changePerPage(this.value)">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+                <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+                <option value="200" {% if per_page == 200 %}selected{% endif %}>200</option>
+            </select>
+            <span style="font-size: 11px; color: #6b7280; margin-left: 8px;">per page</span>
+        </div>
+
+        <!-- Pagination -->
+        {% if employees.has_other_pages %}
+        <nav aria-label="Employees pagination">
+            <ul class="pagination pagination-compact w-full">
+                {% if employees.has_previous %}
+                <li class="page-item ">
+                    <a class="page-link page-nav rounded"
+                        href="?page=1&per_page={{ per_page }}&{{ request.GET.urlencode }}">
+                        <i class="bi bi-chevron-double-left"></i><span class="page-text ms-1 px-0"
+                            style="border:none;">First</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link page-nav rounded"
+                        href="?page={{ employees.previous_page_number }}&per_page={{ per_page }}&{{ request.GET.urlencode }}">
+                        <i class="bi bi-chevron-left"></i><span class="page-text ms-1 px-0"
+                            style="border:none;">Prev</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in employees.paginator.page_range %}
+                {% if employees.number == num %}
+                <li class="page-item active">
+                    <span class="page-link rounded">{{ num }}</span>
+                </li>
+                {% elif num > employees.number|add:'-2' and num < employees.number|add:'2' %} <li class="page-item">
+                    <a class="page-link rounded"
+                        href="?page={{ num }}&per_page={{ per_page }}&{{ request.GET.urlencode }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if employees.has_next %}
+                    <li class="page-item">
+                        <a class="page-link page-nav rounded"
+                            href="?page={{ employees.next_page_number }}&per_page={{ per_page }}&{{ request.GET.urlencode }}">
+                            <span class="page-text me-1 px-0" style="border:none;">Next</span><i
+                                class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link page-nav rounded"
+                            href="?page={{ employees.paginator.num_pages }}&per_page={{ per_page }}&{{ request.GET.urlencode }}">
+                            <span class="page-text me-1 px-0" style="border:none;">Last</span><i
+                                class="bi bi-chevron-double-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+
+
+<!-- View Toggle and Per-Page JavaScript -->
+
+<script>
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Delete functionality now handled by global delete modal
+    });
+
+    // Per-page change function
+    function changePerPage(perPage) {
+        const url = new URL(window.location);
+        url.searchParams.set('per_page', perPage);
+        url.searchParams.set('page', '1'); // Reset to first page when changing per_page
+        window.location.href = url.toString();
+    }
+</script>
+{% endblock %}

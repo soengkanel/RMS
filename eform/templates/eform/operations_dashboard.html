@@ -1,0 +1,225 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}E-Forms Dashboard{% endblock %}
+
+{% block main_class %}col-md-10 ms-sm-auto col-lg-10{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===========================================
+   COMPACT E-FORMS DASHBOARD
+   =========================================== */
+
+:root {
+    --primary: #2563eb;
+    --secondary: #059669;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --border-radius: 0.5rem;
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+}
+
+.dashboard-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+/* ===========================================
+   COMPACT HEADER
+   =========================================== */
+
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 1.5rem 0;
+}
+
+.dashboard-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 0.5rem 0;
+}
+
+.dashboard-subtitle {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    margin: 0;
+}
+
+
+
+/* ===========================================
+   ACTION BUTTONS GRID
+   =========================================== */
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.action-button {
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    text-decoration: none;
+    color: var(--gray-800);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 80px;
+}
+
+.action-button:hover {
+    border-color: var(--primary);
+    background: var(--gray-50);
+    color: var(--gray-900);
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+.action-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--border-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.action-icon.extension {
+    background: var(--primary);
+}
+
+.action-icon.certificate {
+    background: var(--secondary);
+}
+
+.action-content {
+    flex: 1;
+}
+
+.action-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0 0 0.25rem 0;
+}
+
+.action-desc {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    margin: 0;
+    line-height: 1.4;
+}
+
+
+
+/* ===========================================
+   RESPONSIVE DESIGN
+   =========================================== */
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 1rem;
+    }
+    
+    .actions-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .action-button {
+        padding: 1rem;
+        min-height: 70px;
+    }
+    
+    .action-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-title {
+        font-size: 1.5rem;
+    }
+    
+    .action-button {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.75rem;
+        padding: 1.25rem 1rem;
+    }
+    
+    .action-content {
+        text-align: center;
+    }
+}
+
+#main-content {
+    transition: none !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Compact Header -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">E-Forms Dashboard</h1>
+        <p class="dashboard-subtitle">Create and manage worker documents efficiently</p>
+    </div>
+
+
+
+    <!-- Main Actions -->
+    <div class="actions-grid">
+        <!-- Manage Extensions -->
+        <a href="{% url 'eform:extension_requests_list' %}" class="action-button">
+            <div class="action-icon extension">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div class="action-content">
+                <div class="action-title">Extensions</div>
+                <div class="action-desc">Create and manage extension requests</div>
+            </div>
+        </a>
+
+        <!-- Manage Certificates -->
+        <a href="{% url 'eform:certificate_requests_list' %}" class="action-button">
+            <div class="action-icon certificate">
+                <i class="bi bi-award"></i>
+            </div>
+            <div class="action-content">
+                <div class="action-title">Certificates</div>
+                <div class="action-desc">Create and manage employment certificates</div>
+            </div>
+        </a>
+
+    </div>
+
+
+</div>
+{% endblock %} 

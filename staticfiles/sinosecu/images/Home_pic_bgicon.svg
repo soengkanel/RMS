@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="80" height="80" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"/>
+  
+  <!-- Document outline -->
+  <rect x="20" y="15" width="40" height="50" fill="white" stroke="#d1d5db" stroke-width="1"/>
+  
+  <!-- Text lines -->
+  <line x1="25" y1="25" x2="55" y2="25" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="25" y1="30" x2="50" y2="30" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="25" y1="35" x2="55" y2="35" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="25" y1="40" x2="45" y2="40" stroke="#9ca3af" stroke-width="1"/>
+  
+  <!-- Photo placeholder -->
+  <rect x="42" y="45" width="15" height="15" fill="#e5e7eb" stroke="#d1d5db" stroke-width="1"/>
+  <circle cx="49.5" cy="52.5" r="2" fill="#9ca3af"/>
+</svg> 

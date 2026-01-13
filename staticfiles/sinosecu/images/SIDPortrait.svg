@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120" height="160" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="120" height="160" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1"/>
+  
+  <!-- Person silhouette -->
+  <circle cx="60" cy="50" r="20" fill="#9ca3af"/>
+  <path d="M30 130 Q30 100 60 100 Q90 100 90 130 L90 150 Q90 160 80 160 L40 160 Q30 160 30 150 Z" fill="#9ca3af"/>
+  
+  <!-- Photo corners -->
+  <circle cx="10" cy="10" r="2" fill="#e5e7eb"/>
+  <circle cx="110" cy="10" r="2" fill="#e5e7eb"/>
+  <circle cx="10" cy="150" r="2" fill="#e5e7eb"/>
+  <circle cx="110" cy="150" r="2" fill="#e5e7eb"/>
+</svg> 

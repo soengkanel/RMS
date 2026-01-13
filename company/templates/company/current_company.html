@@ -1,0 +1,839 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Company Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Professional Company Profile - Minimal Design */
+:root {
+    --primary-blue: #87CEEB;
+    --primary-blue-dark: #4682B4;
+    --gray-light: #ddd;
+    --danger-red: #dc2626;
+    --text-primary: #1a1a1a;
+    --text-secondary: #666;
+    --text-muted: #999;
+    --border-color: #e0e0e0;
+    --bg-white: #ffffff;
+    --bg-light: #f8f9fa;
+    --shadow-light: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 8px;
+}
+
+/* Ensure white background for the entire page */
+body {
+    background: white !important;
+}
+
+.main-content {
+    background: white !important;
+}
+
+.profile-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: white;
+    min-height: 100vh;
+}
+
+/* Header Card */
+.profile-header {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    box-shadow: var(--shadow-light);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.logo-section {
+    flex-shrink: 0;
+}
+
+.company-logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--bg-light);
+}
+
+.logo-placeholder {
+    width: 80px;
+    height: 80px;
+    border: 2px dashed var(--gray-light);
+    border-radius: var(--radius);
+    background: var(--bg-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.3;
+}
+
+.company-info {
+    flex: 1;
+}
+
+.company-name {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+}
+
+.company-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.company-type {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-active {
+    background: #e6f7e6;
+    color: #2d5a2d;
+}
+
+.status-inactive {
+    background: #ffeaea;
+    color: #8b2635;
+}
+
+.edit-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: var(--primary-blue);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.edit-btn:hover {
+    background: var(--primary-blue-dark);
+    transform: translateY(-1px);
+}
+
+.edit-btn.cancel {
+    background: var(--text-secondary);
+}
+
+.edit-btn.cancel:hover {
+    background: #555;
+}
+
+/* Details Card */
+.profile-details {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow-light);
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+}
+
+.detail-section {
+    position: relative;
+}
+
+.section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--primary-blue);
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 40px;
+    height: 2px;
+    background: var(--primary-blue-dark);
+}
+
+.detail-row {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 16px;
+}
+
+.detail-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+}
+
+.detail-value {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.detail-value.empty {
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.detail-value a {
+    color: var(--primary-blue-dark);
+    text-decoration: none;
+}
+
+.detail-value a:hover {
+    text-decoration: underline;
+}
+
+/* Form Styles - Compact & Minimal */
+.edit-form {
+    display: none;
+}
+
+.edit-form.active {
+    display: block;
+}
+
+.view-mode.editing {
+    display: none;
+}
+
+.logo-upload-section {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 16px;
+    background: var(--bg-light);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+}
+
+.logo-upload-input {
+    display: none;
+}
+
+.logo-controls {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.logo-upload-btn {
+    background: var(--primary-blue);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.logo-upload-btn:hover {
+    background: var(--primary-blue-dark);
+}
+
+.logo-remove-btn {
+    background: var(--danger-red);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.logo-remove-btn:hover {
+    background: #b91c1c;
+}
+
+.form-section {
+    margin-bottom: 20px;
+}
+
+.form-section:last-child {
+    margin-bottom: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color 0.2s ease;
+    background: var(--bg-white);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+    padding: 8px 12px;
+}
+
+.form-actions {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-primary {
+    background: var(--primary-blue);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-blue-dark);
+}
+
+.btn-secondary {
+    background: var(--text-secondary);
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #555;
+}
+
+/* Description Section */
+.description-section {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .profile-container {
+        padding: 16px;
+    }
+    
+    .profile-header {
+        padding: 24px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+    
+    .company-name {
+        font-size: 24px;
+    }
+    
+    .company-meta {
+        justify-content: center;
+    }
+    
+    .edit-btn {
+        position: static;
+        margin-top: 16px;
+    }
+    
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .form-group {
+        margin-bottom: 12px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+    
+    .logo-controls {
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .company-name {
+        font-size: 20px;
+    }
+    
+    .logo-section .company-logo,
+    .logo-section .logo-placeholder {
+        width: 60px;
+        height: 60px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    {% if company %}
+    <!-- Professional Header -->
+    <div class="profile-header">
+        <button type="button" class="absolute top-5 right-5 button-min-primary" id="editBtn" onclick="toggleEdit()">Edit Profile</button>
+        
+        <div class="header-content">
+            <div class="logo-section">
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}" alt="{{ company.name }} Logo" class="company-logo">
+                {% else %}
+                    <div class="logo-placeholder">
+                        <div>No Logo</div>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="company-info">
+                <h1 class="company-name">{{ company.name }}</h1>
+                <div class="company-meta">
+                    <div class="company-type">{{ company.get_company_type_display }}</div>
+                    <span class="status-badge {% if company.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if company.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+                {% if company.group %}
+                    <div style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">
+                        Part of {{ company.group.name }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Section -->
+    <div class="profile-details view-mode" id="viewMode">
+        {% if company.description or company.company_address %}
+        <div class="description-section">
+            <h3 class="section-title">About</h3>
+            {% if company.description %}
+            <div class="detail-row">
+                <div class="detail-label">Company Description</div>
+                <div class="detail-value">{{ company.description|linebreaks }}</div>
+            </div>
+            {% endif %}
+            {% if company.company_address %}
+            <div class="detail-row">
+                <div class="detail-label">Address</div>
+                <div class="detail-value">{{ company.company_address|linebreaks }}</div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="details-grid">
+            <!-- Basic Information -->
+            <div class="detail-section">
+                <h3 class="section-title">Company Details</h3>
+                <div class="detail-row">
+                    <div class="detail-label">Established</div>
+                    <div class="detail-value{% if not company.established_date %} empty{% endif %}">
+                        {{ company.established_date|date:"d/m/Y"|default:"Not specified" }}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Registration Number</div>
+                    <div class="detail-value{% if not company.registration_number %} empty{% endif %}">
+                        {{ company.registration_number|default:"Not specified" }}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Tax ID</div>
+                    <div class="detail-value{% if not company.tax_id %} empty{% endif %}">
+                        {{ company.tax_id|default:"Not specified" }}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Schema Name</div>
+                    <div class="detail-value">{{ company.schema_name }}</div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="detail-section">
+                <h3 class="section-title">Contact Information</h3>
+                <div class="detail-row">
+                    <div class="detail-label">Email Address</div>
+                    <div class="detail-value{% if not company.email %} empty{% endif %}">
+                        {% if company.email %}
+                            <a href="mailto:{{ company.email }}">{{ company.email }}</a>
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Phone Number</div>
+                    <div class="detail-value{% if not company.phone_number %} empty{% endif %}">
+                        {% if company.phone_number %}
+                            <a href="tel:{{ company.phone_number }}">{{ company.phone_number }}</a>
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Website</div>
+                    <div class="detail-value{% if not company.website %} empty{% endif %}">
+                        {% if company.website %}
+                            <a href="{{ company.website }}" target="_blank" rel="noopener">{{ company.website }}</a>
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Information -->
+            <div class="detail-section">
+                <h3 class="section-title">Location</h3>
+                <div class="detail-row">
+                    <div class="detail-label">Street Address</div>
+                    <div class="detail-value{% if not company.address %} empty{% endif %}">
+                        {{ company.address|default:"Not specified" }}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">City</div>
+                    <div class="detail-value{% if not company.city %} empty{% endif %}">
+                        {{ company.city|default:"Not specified" }}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">State / Province</div>
+                    <div class="detail-value{% if not company.state_province %} empty{% endif %}">
+                        {{ company.state_province|default:"Not specified" }}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Postal Code</div>
+                    <div class="detail-value{% if not company.postal_code %} empty{% endif %}">
+                        {{ company.postal_code|default:"Not specified" }}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Country</div>
+                    <div class="detail-value{% if not company.country %} empty{% endif %}">
+                        {{ company.country|default:"Not specified" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Mode -->
+    <div class="profile-details edit-form" id="editMode">
+        <form method="post" id="companyForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Logo Upload Section -->
+            <div class="logo-upload-section">
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}" alt="{{ company.name }} Logo" class="company-logo" id="logoPreview">
+                {% else %}
+                    <div class="logo-placeholder" id="logoPreview">
+                        <div>No Logo</div>
+                    </div>
+                {% endif %}
+                
+                <div class="logo-controls">
+                    <input type="file" id="logo" name="logo" class="logo-upload-input " accept="image/*" onchange="previewLogo(this)">
+                    <button type="button" class="button-min-primary" onclick="document.getElementById('logo').click()">
+                        <div>
+                            <i class="bi bi-upload me-2"></i> Choose Logo
+                        </div>
+                    </button>
+                    {% if company.logo %}
+                        <button type="button" class="button-min-danger" onclick="removeLogo()">Remove</button>
+                    {% endif %}
+                </div>
+                <input type="hidden" name="remove_logo" id="removeLogo" value="">
+            </div>
+
+            <!-- About Section -->
+            <div class="form-section">
+                <h3 class="section-title">About</h3>
+                <div class="form-group">
+                    <label for="description" class="form-label">Company Description</label>
+                    <textarea id="description" name="description" class="form-control" rows="4" placeholder="Tell us about your company...">{{ company.description|default:'' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="company_address" class="form-label">Address</label>
+                    <textarea id="company_address" name="company_address" class="form-control" rows="4" placeholder="Enter detailed company address...">{{ company.company_address|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Form Sections -->
+            <div class="form-section">
+                <h3 class="section-title">Basic Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Company Name</label>
+                        <input type="text" id="name" name="name" class="form-control" value="{{ company.name|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="established_date" class="form-label">Established Date</label>
+                        <input type="date" id="established_date" name="established_date" class="form-control" value="{% if company.established_date %}{{ company.established_date|date:'d/m/Y' }}{% endif %}">
+                    </div>
+                    <div class="form-group">
+                        <label for="registration_number" class="form-label">Registration Number</label>
+                        <input type="text" id="registration_number" name="registration_number" class="form-control" value="{{ company.registration_number|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="tax_id" class="form-label">Tax ID</label>
+                        <input type="text" id="tax_id" name="tax_id" class="form-control" value="{{ company.tax_id|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="section-title">Contact Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-control" value="{{ company.email|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone_number" class="form-label">Phone Number</label>
+                        <input type="tel" id="phone_number" name="phone_number" class="form-control" value="{{ company.phone_number|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="website" class="form-label">Website</label>
+                        <input type="url" id="website" name="website" class="form-control" value="{{ company.website|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="section-title">Location</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="address" class="form-label">Street Address</label>
+                        <input type="text" id="address" name="address" class="form-control" value="{{ company.address|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="city" class="form-label">City</label>
+                        <input type="text" id="city" name="city" class="form-control" value="{{ company.city|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="state_province" class="form-label">State / Province</label>
+                        <input type="text" id="state_province" name="state_province" class="form-control" value="{{ company.state_province|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="postal_code" class="form-label">Postal Code</label>
+                        <input type="text" id="postal_code" name="postal_code" class="form-control" value="{{ company.postal_code|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="country" class="form-label">Country</label>
+                        <select id="country" name="country" class="form-control">
+                            <option value="Cambodia" {% if company.country == "Cambodia" or not company.country %}selected{% endif %}>Cambodia</option>
+                            <option value="Malaysia" {% if company.country == "Malaysia" %}selected{% endif %}>Malaysia</option>
+                            <option value="Singapore" {% if company.country == "Singapore" %}selected{% endif %}>Singapore</option>
+                            <option value="Thailand" {% if company.country == "Thailand" %}selected{% endif %}>Thailand</option>
+                            <option value="Indonesia" {% if company.country == "Indonesia" %}selected{% endif %}>Indonesia</option>
+                            <option value="Philippines" {% if company.country == "Philippines" %}selected{% endif %}>Philippines</option>
+                            <option value="Vietnam" {% if company.country == "Vietnam" %}selected{% endif %}>Vietnam</option>
+                            <option value="Myanmar" {% if company.country == "Myanmar" %}selected{% endif %}>Myanmar</option>
+                            <option value="Laos" {% if company.country == "Laos" %}selected{% endif %}>Laos</option>
+                            <option value="Brunei" {% if company.country == "Brunei" %}selected{% endif %}>Brunei</option>
+                            <option value="">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-4">
+                
+                <button type="button" class="button-min-danger" onclick="cancelEdit()">Cancel</button>
+                <button type="submit" class="button-min-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+
+    {% else %}
+    <!-- No Company Found -->
+    <div class="profile-header">
+        <div class="header-content" style="text-align: center;">
+            <div class="company-info">
+                <h1 class="company-name">Company Profile</h1>
+                <div class="company-type">No company information available</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleEdit() {
+    const viewMode = document.getElementById('viewMode');
+    const editMode = document.getElementById('editMode');
+    const editBtn = document.getElementById('editBtn');
+    
+    if (editMode.classList.contains('active')) {
+        // Currently editing, switch to view mode
+        editMode.classList.remove('active');
+        viewMode.classList.remove('editing');
+        editBtn.textContent = 'Edit Profile';
+        editBtn.classList.remove('cancel');
+    } else {
+        // Currently viewing, switch to edit mode
+        editMode.classList.add('active');
+        viewMode.classList.add('editing');
+        editBtn.textContent = 'Cancel';
+        editBtn.classList.add('cancel');
+    }
+}
+
+function cancelEdit() {
+    // Reset form to original values and switch to view mode
+    const form = document.getElementById('companyForm');
+    form.reset();
+    
+    // Reset logo preview
+    const logoPreview = document.getElementById('logoPreview');
+    {% if company.logo %}
+        logoPreview.innerHTML = '<img src="{{ company.logo.url }}" alt="{{ company.name }} Logo" class="company-logo">';
+        logoPreview.className = '';
+    {% else %}
+        logoPreview.innerHTML = '<div>No Logo</div>';
+        logoPreview.className = 'logo-placeholder';
+    {% endif %}
+    
+    toggleEdit();
+}
+
+function previewLogo(input) {
+    const logoPreview = document.getElementById('logoPreview');
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            logoPreview.innerHTML = '<img src="' + e.target.result + '" alt="Logo Preview" class="company-logo">';
+            logoPreview.className = '';
+        };
+        
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function removeLogo() {
+    const logoPreview = document.getElementById('logoPreview');
+    const logoInput = document.getElementById('logo');
+    const removeLogoInput = document.getElementById('removeLogo');
+    
+    // Clear the file input
+    logoInput.value = '';
+    
+    // Mark for removal
+    removeLogoInput.value = 'true';
+    
+    // Update preview
+    logoPreview.innerHTML = '<div>No Logo</div>';
+    logoPreview.className = 'logo-placeholder';
+}
+</script>
+{% endblock %}

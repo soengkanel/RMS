@@ -1,0 +1,80 @@
+/* ============================================
+   EFORM MODULE STYLES
+   ============================================ */
+
+/* Worker Selection */
+.worker-selection-summary {
+    display: none;
+}
+
+.worker-selection-badge {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+
+/* Worker Reports */
+.worker-reports-table .no-col {
+    width: 50px;
+}
+
+.worker-reports-table .building-col {
+    width: 250px;
+}
+
+.worker-reports-table .count-col {
+    width: 120px;
+}
+
+.worker-reports-table .status-col {
+    width: 80px;
+}
+
+.worker-reports-table .actions-col {
+    width: 100px;
+}
+
+.worker-reports-total-row {
+    text-align: center;
+}
+
+.worker-reports-dash-row {
+    text-align: center;
+}
+
+/* Print Forms */
+.print-controls {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+}
+
+.print-btn {
+    padding: 10px 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.print-back-btn {
+    padding: 10px 20px;
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+/* Worker Report Result */
+.worker-report-warning {
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #f59e0b;
+} 

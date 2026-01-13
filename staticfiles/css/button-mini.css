@@ -1,0 +1,164 @@
+ 
+
+ /* CSS */
+ .button-min-default {
+    background-color: #fff;
+    border: 1px solid rgba(27, 31, 35, 0.15);
+    border-radius: 11px;
+    box-shadow: rgba(213, 217, 217, .5) 0 2px 5px 0;
+    box-sizing: border-box;
+    color: #0f1111;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 400;
+    padding: 7px 18px;
+    position: relative;
+    text-align: center;
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    vertical-align: middle;
+
+}
+
+.button-min-default:hover {
+    background-color: #f7fafa;
+}
+
+.button-min-default:focus {
+    border-color: rgba(27, 31, 35, 0.15);
+    box-shadow: rgba(213, 217, 217, .5) 0 2px 5px 0;
+    outline: 0;
+}
+
+/* CSS */
+.button-min-primary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7px 18px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    border-radius: 10px;
+    border: 1px solid rgba(3, 97, 190, 0.15);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+    background: linear-gradient(180deg, #4B91F7 0%, #367AF6 100%);
+    background-origin: border-box;
+    box-shadow: 0px 0.5px 1.5px rgba(54, 122, 246, 0.25), inset 0px 0.8px 0px -0.25px rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+.button-min-primary:hover {
+    background: linear-gradient(180deg, #4188f3 0%, #3074f4 100%);
+}
+
+.button-min-primary:focus {
+    border-color: rgba(27, 31, 35, 0.15);
+    box-shadow: rgba(213, 217, 217, .5) 0 2px 5px 0;
+    outline: 0;
+}
+.button-min-primary:disabled{
+    background: linear-gradient(180deg, #4188f3 0%, #3074f4 100%) !important;
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+
+.button-min-primary.disabled{
+    background: linear-gradient(180deg, #4188f3 0%, #3074f4 100%) !important;
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+
+
+.button-min-danger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7px 18px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    border-radius: 10px;
+    border: 1px solid rgba(3, 97, 190, 0.15);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+    background: linear-gradient(180deg, #f04949 0%, #eb3939 100%);
+    background-origin: border-box;
+    box-shadow: 0px 0.5px 1.5px rgba(54, 122, 246, 0.25), inset 0px 0.8px 0px -0.25px rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    /* touch-action: manipulation; */
+}
+
+.button-min-danger:hover {
+    
+    background: linear-gradient(180deg, #f53131 0%, #f72b2b 100%);
+}
+
+.button-min-danger:focus {
+    border-color: rgba(27, 31, 35, 0.15);
+    box-shadow: rgba(213, 217, 217, .5) 0 2px 5px 0;
+    outline: 0;
+}
+
+.button-min-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7px 18px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    border-radius: 10px;
+    border: 1px solid rgba(34, 197, 94, 0.15);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    background-origin: border-box;
+    box-shadow: 0px 0.5px 1.5px rgba(34, 197, 94, 0.25), inset 0px 0.8px 0px -0.25px rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.button-min-success:hover {
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+}
+
+.button-min-success:focus {
+    border-color: rgba(27, 31, 35, 0.15);
+    box-shadow: rgba(213, 217, 217, .5) 0 2px 5px 0;
+    outline: 0;
+}
+
+.button-min-warn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(3, 97, 190, 0.15);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+    background: linear-gradient(180deg, rgb(245, 178, 34) 0%, #e49a12 100%);
+    background-origin: border-box;
+    box-shadow: 0px 0.5px 1.5px rgba(54, 122, 246, 0.25), inset 0px 0.8px 0px -0.25px rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+}
+
+.button-min-warn:hover {
+    
+    background: linear-gradient(180deg, rgb(240, 178, 44) 0%, #e49d1a 100%);
+}
+
+.button-min-warn:focus {
+    border-color: rgba(27, 31, 35, 0.15);
+    box-shadow: rgba(213, 217, 217, .5) 0 2px 5px 0;
+    outline: 0;
+}

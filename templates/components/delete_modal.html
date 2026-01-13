@@ -1,0 +1,208 @@
+<!-- Ultra-Minimal Delete Confirmation Modal Component -->
+<div class="modal fade " id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm ">
+        <div class="modal-content  rounded-2xl border-4 border-gray-200">
+            <div class="modal-body text-center py-3">
+                <div class="w-full flex items-center justify-center">
+                    <div class="text-danger mb-3 w-16 h-16 rounded-full bg-red-50 flex items-center justify-center">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 24px;"></i>
+                    </div>
+                </div>
+                <h6 class="mb-2 font-bold" id="deleteModalTitle">Delete Item?</h6>
+                <p class="text-muted mb-2" id="deleteModalName"></p>
+                <p class="small text-muted mb-4 font-medium">This action cannot be undone</p>
+                
+                <div class="flex justify-center space-x-3">
+                    
+                    <button type="button" class="button-min-default" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <button type="button" class="button-min-danger " id="confirmDeleteBtn">
+                        <div class="flex space-x-2">
+                            <i class="bi bi-trash"></i>
+                            <span>Delete</span>
+                        </div>
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Global delete modal functionality
+let currentDeleteUrl = null;
+
+function initializeDeleteModal() {
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+    // Handle delete button clicks
+    document.addEventListener('click', function(e) {
+        
+        if (e.target.closest('.delete-btn')) {
+            e.preventDefault();
+            const button = e.target.closest('.delete-btn');
+            
+            const title = button.dataset.deleteTitle || 'Delete Item?';
+            const name = button.dataset.deleteName || '';
+            const url = button.dataset.deleteUrl || button.href;
+
+            // Enhanced logging
+            console.log('🗑️ DELETE MODAL: Delete button clicked');
+            console.log('📄 Button element:', button);
+            console.log('🎯 Delete URL:', url);
+            console.log('📝 Item name:', name);
+            console.log('🏷️ Modal title:', title);
+            console.log('📊 Button data attributes:', {
+                deleteUrl: button.dataset.deleteUrl,
+                deleteTitle: button.dataset.deleteTitle,
+                deleteName: button.dataset.deleteName
+            });
+
+            // Store delete URL
+            currentDeleteUrl = url;
+
+            // Update modal content
+            document.getElementById('deleteModalTitle').textContent = title;
+            document.getElementById('deleteModalName').textContent = name;
+
+            // Show modal
+            console.log('🖼️ DELETE MODAL: Showing modal');
+            deleteModal.show();
+        }
+    });
+
+    // Handle delete confirmation
+    confirmDeleteBtn.addEventListener('click', function() {
+
+    
+        console.log('🔥 DELETE MODAL: Confirm delete button clicked');
+        console.log('🎯 Current delete URL:', currentDeleteUrl);
+        
+        
+        if (currentDeleteUrl) {
+            // Get CSRF token - try multiple methods
+            function getCSRFToken() {
+                // Method 1: Try to get from meta tag (preferred for CSRF_USE_SESSIONS=True)
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                if (csrfMeta) {
+                    console.log('🔐 CSRF token found from meta tag');
+                    return csrfMeta.getAttribute('content');
+                }
+                
+                // Method 2: Try to get from any existing CSRF input on the page
+                const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+                if (csrfInput) {
+                    console.log('🔐 CSRF token found from existing form input');
+                    return csrfInput.value;
+                }
+                
+                // Method 3: Try to get from cookie (if CSRF_USE_SESSIONS is False)
+                function getCookie(name) {
+                    let cookieValue = null;
+                    if (document.cookie && document.cookie !== '') {
+                        const cookies = document.cookie.split(';');
+                        for (let i = 0; i < cookies.length; i++) {
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                                break;
+                            }
+                        }
+                    }
+                    return cookieValue;
+                }
+                
+                const csrfCookie = getCookie('csrftoken');
+                if (csrfCookie) {
+                    console.log('🔐 CSRF token found from cookie');
+                    return csrfCookie;
+                }
+                
+                return null;
+            }
+            
+            const csrfToken = getCSRFToken();
+            console.log('🔐 CSRF token found:', csrfToken ? 'Yes' : 'No');
+            
+            if (!csrfToken) {
+                alert('Security token not found. Please refresh the page and try again.');
+                return;
+            }
+            
+            // Show loading state
+            const originalContent = confirmDeleteBtn.innerHTML;
+            confirmDeleteBtn.disabled = true;
+            confirmDeleteBtn.innerHTML = '<div class="flex items-center space-x-2"><i class="bi bi-hourglass-split"></i> <span>Deleting...</span</div>';
+            console.log('⏳ DELETE MODAL: Loading state activated');
+            
+            // Create and submit form
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = currentDeleteUrl;
+            
+            console.log('📝 Form created:', {
+                method: form.method,
+                action: form.action
+            });
+            
+            // Add CSRF token
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrfToken;
+            form.appendChild(csrfInput);
+            
+            console.log('🔐 CSRF token added to form');
+            
+            // Add timeout to prevent indefinite hanging
+            const timeoutId = setTimeout(() => {
+                console.log('⏰ DELETE MODAL: Request timed out');
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.innerHTML = originalContent;
+                deleteModal.hide();
+                //alert('Request timed out. Please try again.');
+            }, 10000); // 10 second timeout
+            
+            // Log form submission
+            form.addEventListener('submit', function(e) {
+                console.log('📨 DELETE MODAL: Form submit event triggered');
+                console.log('📨 Form data:', new FormData(form));
+                clearTimeout(timeoutId);
+                deleteModal.hide();
+            });
+
+            // Add form to body and submit
+            document.body.appendChild(form);
+            console.log('📤 DELETE MODAL: Form added to body, submitting...');
+            console.log('📤 Form HTML:', form.outerHTML);
+            
+            try {
+                form.submit();
+                console.log('✅ DELETE MODAL: Form submitted successfully');
+            } catch (error) {
+                console.error('❌ DELETE MODAL: Error submitting form:', error);
+                alert('Error submitting delete request: ' + error.message);
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.innerHTML = originalContent;
+            }
+        } else {
+            console.error('❌ DELETE MODAL: No delete URL available');
+            //alert('No delete URL available. Please try again.');
+        }
+    });
+
+    // Reset modal when hidden
+    document.getElementById('deleteModal').addEventListener('hidden.bs.modal', function() {
+        currentDeleteUrl = null;
+        // Reset button state
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.innerHTML = '<div class="flex space-x-2"><i class="bi bi-trash"></i><span>Delete</span></div>';
+    });
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', initializeDeleteModal);
+</script> 

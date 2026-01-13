@@ -1,0 +1,601 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Probation Management{% endblock %}
+
+{% block main_class %}col-md-10 ms-sm-auto col-lg-10{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 20px;
+    }
+
+    .search-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+
+    .search-form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .form-control, .form-select {
+        padding: 5px 8px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-decoration: none;
+        border: 1px solid;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #6b7280;
+        border-color: #d1d5db;
+    }
+
+    .btn-sm {
+        padding: 4px 12px;
+        font-size: 12px;
+        border-radius: 4px;
+        text-decoration: none;
+        border: 1px solid;
+        margin-right: 4px;
+    }
+
+    .table-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .table th {
+        background: #f9fafb;
+        padding: 12px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .table td {
+        padding: 12px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .status-probation {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .action-btn {
+        padding: 4px 8px;
+        margin: 2px;
+        border-radius: 4px;
+        font-size: 12px;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: white;
+        color: #374151;
+    }
+
+    .action-btn:hover {
+        background: #f3f4f6;
+        text-decoration: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6b7280;
+    }
+
+    .worker-link {
+        color: #3b82f6;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .worker-link:hover {
+        color: #1d4ed8;
+        text-decoration: underline;
+    }
+
+    .worker-link strong {
+        font-weight: 600;
+    }
+
+    .progress-container {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 100px;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #f3f4f6;
+        border-radius: 4px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .progress-fill.excellent {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    .progress-fill.good {
+        background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+    }
+
+    .progress-fill.warning {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+
+    .progress-fill.overdue {
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+
+    .progress-fill.complete {
+        background: linear-gradient(90deg, #39cc7e, #39cc7e);
+    }
+
+    .progress-text {
+        font-size: 11px;
+        font-weight: 500;
+        text-align: center;
+        color: #4b5563;
+    }
+
+    @media (max-width: 768px) {
+        .search-form {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .table {
+            font-size: 12px;
+        }
+
+        .table th, .table td {
+            padding: 8px;
+        }
+
+        .progress-container {
+            min-width: 80px;
+        }
+
+        .progress-text {
+            font-size: 10px;
+        }
+    }\n    \n    /* Bulk actions */\n    .bulk-actions {\n        background: #f8fafb;\n        border: 1px solid #e2e8f0;\n        border-radius: 6px;\n        padding: 12px;\n        margin-bottom: 12px;\n        display: none;\n        align-items: center;\n        gap: 12px;\n    }\n    \n    .bulk-actions.show {\n        display: flex;\n    }\n    \n    .bulk-actions .info {\n        font-size: 12px;\n        color: #6b7280;\n        margin-right: auto;\n    }\n    \n    .btn-danger-compact {\n        background: #dc2626;\n        color: #ffffff;\n        border-color: #dc2626;\n        font-size: 10px;\n        font-weight: 500;\n        border-radius: 8px;\n        padding: 4px 8px;\n        border: 1px solid;\n        cursor: pointer;\n        transition: all 0.15s ease;\n        text-decoration: none;\n        display: inline-flex;\n        align-items: center;\n        gap: 3px;\n        line-height: 1;\n    }\n    \n    .btn-danger-compact:hover {\n        background: #b91c1c;\n        border-color: #b91c1c;\n        color: #ffffff;\n        text-decoration: none;\n        transform: translateY(-1px);\n    }\n    \n    .btn-danger-compact:disabled {\n        background: #9ca3af;\n        border-color: #9ca3af;\n        cursor: not-allowed;\n        opacity: 0.5;\n    }\n    \n    .btn-secondary-compact {\n        background: #ffffff;\n        color: #1e3a8a;\n        border-color: #bfdbfe;\n        font-size: 10px;\n        font-weight: 500;\n        border-radius: 8px;\n        padding: 4px 8px;\n        border: 1px solid;\n        cursor: pointer;\n        transition: all 0.15s ease;\n        text-decoration: none;\n        display: inline-flex;\n        align-items: center;\n        gap: 3px;\n        line-height: 1;\n    }\n    \n    .btn-secondary-compact:hover {\n        background: #eff6ff;\n        color: #1e40af;\n        text-decoration: none;\n        transform: translateY(-1px);\n    }\n    \n    /* Batch name styling */\n    .batch-badge {\n        background-color: #e0f2fe;\n        color: #0277bd;\n        font-size: 10px;\n        padding: 2px 6px;\n        border-radius: 4px;\n        font-weight: 500;\n        text-transform: uppercase;\n        letter-spacing: 0.5px;\n        display: inline-block;\n        max-width: 120px;\n        overflow: hidden;\n        text-overflow: ellipsis;\n        white-space: nowrap;\n    }\n    \n    .individual-badge {\n        font-style: italic;\n        font-size: 10px;\n        color: #9ca3af;\n    }\n    \n    /* Bulk actions matching Worker Management design */\n    .bulk-actions {\n        margin-bottom: 12px;\n        display: none;\n    }\n    \n    .bulk-actions.show {\n        display: block;\n    }\n    \n    .bulk-actions .d-flex {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n    }\n    \n    /* Bootstrap-style badges and buttons */\n    .badge {\n        display: inline-block;\n        padding: 4px 8px;\n        font-size: 11px;\n        font-weight: 500;\n        line-height: 1;\n        text-align: center;\n        white-space: nowrap;\n        vertical-align: baseline;\n        border-radius: 4px;\n    }\n    \n    .bg-primary {\n        background-color: #87ceeb !important;\n        color: #ffffff;\n    }\n    \n    .btn {\n        display: inline-block;\n        font-weight: 400;\n        line-height: 1.5;\n        color: #212529;\n        text-align: center;\n        text-decoration: none;\n        vertical-align: middle;\n        cursor: pointer;\n        border: 1px solid transparent;\n        padding: 4px 8px;\n        font-size: 12px;\n        border-radius: 4px;\n        transition: all 0.15s ease-in-out;\n    }\n    \n    .btn-sm {\n        padding: 3px 6px;\n        font-size: 11px;\n        border-radius: 3px;\n    }\n    \n    .btn-danger {\n        color: #fff;\n        background-color: #dc3545;\n        border-color: #dc3545;\n    }\n    \n    .btn-danger:hover {\n        color: #fff;\n        background-color: #c82333;\n        border-color: #bd2130;\n        transform: translateY(-1px);\n    }\n    \n    .btn-secondary {\n        color: #fff;\n        background-color: #6c757d;\n        border-color: #6c757d;\n    }\n    \n    .btn-secondary:hover {\n        color: #fff;\n        background-color: #5a6268;\n        border-color: #545b62;\n        transform: translateY(-1px);\n    }\n    \n    .btn:disabled {\n        opacity: 0.65;\n        cursor: not-allowed;\n    }\n    \n    .btn-success {\n        color: #fff;\n        background-color: #28a745;\n        border-color: #28a745;\n    }\n    \n    .btn-success:hover {\n        color: #fff;\n        background-color: #218838;\n        border-color: #1e7e34;\n        transform: translateY(-1px);\n    }\n    \n    /* Bootstrap Icons */\n    .bi {\n        font-size: 1em;\n        margin-right: 4px;\n    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid">
+    <div class="flex justify-between items-center my-3">
+        <h1 class="text-xl font-semibold">Probation Management</h1>
+        {% if can_add_probation %}
+        <div class="flex space-x-2">
+            <a href="{% url 'zone:probation_create' %}" class="button-min-primary">
+                <div>
+                    <i class="fa fa-plus"></i> Add
+                </div>
+            </a>
+            <a href="{% url 'zone:probation_batch_create' %}" class="button-min-warn">
+                <div>
+                    <i class="fa fa-users"></i> Batch Probations
+                </div>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Search & Filter Form -->
+    <div class="search-card">
+        <form method="get" class="search-form">
+            <!-- Search -->
+            {{ search_form.search }}
+            
+            <!-- Status -->
+            {{ search_form.status }}
+            
+            <!-- Zone -->
+            {{ search_form.zone }}
+            
+            <!-- Building -->
+            {{ search_form.building }}
+            
+            <!-- Days Remaining -->
+            {{ search_form.days_remaining }}
+            
+            <!-- Batch Name -->
+            {{ search_form.batch_name }}
+
+            <button type="submit" class="button-min-primary">Filter</button>
+            <a href="{% url 'zone:probation_list' %}" class="button-min-default">Clear</a>
+        </form>
+    </div>
+
+    <!-- Bulk Actions (Manager Only) -->
+    {% if user_is_manager %}
+    <div class="mb-3" id="bulk-actions" class="bulk-actions">
+        <div class="d-flex align-items-center gap-2">
+            <span id="selected-count" class="badge bg-primary">0 selected</span>
+            <button type="button" class="btn btn-sm btn-success" id="bulk-pass-btn" onclick="confirmBulkPass()" disabled>
+                <i class="bi bi-check-circle"></i> Passed Selected
+            </button>
+            <button type="button" class="btn btn-sm btn-danger" id="bulk-delete-btn" onclick="confirmBulkDelete()" disabled>
+                <i class="bi bi-trash"></i> Delete Selected
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="clearSelection()">
+                Clear Selection
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Table -->
+    {% if probations %}
+    <div class="table-card">
+        <form id="bulk-form" method="post" action="{% url 'zone:probation_bulk_delete' %}">
+            {% csrf_token %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        {% if user_is_manager %}
+                        <th style="width: 30px;">
+                            <input type="checkbox" id="select-all" onchange="toggleSelectAll()">
+                        </th>
+                        {% endif %}
+                        <th>Worker</th>
+                        <th>Batch</th>
+                        <th>Status</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Days Left</th>
+                        <th>Progress</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for worker in probations %}
+                    <tr>
+                        {% if user_is_manager %}
+                        <td>
+                            {% if worker.current_probation_period %}
+                            <input type="checkbox" name="probation_ids" value="{{ worker.current_probation_period.id }}" 
+                                   class="probation-checkbox" onchange="updateBulkActions()">
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                {% if worker.photo %}
+                                    <img src="{% url 'zone:serve_worker_photo' worker.id %}" 
+                                         alt="{{ worker.get_full_name }}" 
+                                         style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid #e5e7eb;">
+                                {% else %}
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #6b7280; border: 1px solid #e5e7eb;">
+                                        {{ worker.get_full_name|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'zone:worker_detail' worker.id %}" class="worker-link">
+                                        <strong>{{ worker.get_full_name }}</strong>
+                                    </a><br>
+                                    <small class="text-muted">{{ worker.worker_id|default:"No ID" }}</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if worker.current_probation_period and worker.current_probation_period.batch_name %}
+                                <span class="batch-badge" title="{{ worker.current_probation_period.batch_name }}">
+                                    {{ worker.current_probation_period.batch_name }}
+                                </span>
+                            {% else %}
+                                <span class="individual-badge">Individual</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ worker.status }}">
+                                {{ worker.get_status_display }}
+                            </span>
+                        </td>
+
+                    <td>
+                        {% if worker.current_probation_period %}
+                            {{ worker.current_probation_period.start_date|date:"d/m/Y" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if worker.current_probation_period %}
+                            {{ worker.current_probation_period.get_end_date|date:"d/m/Y" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if worker.current_probation_period %}
+                            {% with days=worker.probation_days_remaining %}
+                                {% if days < 0 %}
+                                    <span style="color: #dc2626;">Overdue</span>
+                                {% elif days == 0 %}
+                                    <span style="color: #dc2626;">Due Today</span>
+                                {% elif days <= 7 %}
+                                    <span style="color: #d97706;">{{ days }} days</span>
+                                {% else %}
+                                    <span style="color: #059669;">{{ days }} days</span>
+                                {% endif %}
+                            {% endwith %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if worker.current_probation_period %}
+                            {% with days_remaining=worker.probation_days_remaining %}
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        {% if days_remaining < 0 %}
+                                            <div class="progress-fill overdue" style="width: 100%"></div>
+                                        {% elif days_remaining == 0 %}
+                                            <div class="progress-fill complete" style="width: 100%"></div>
+                                        {% elif days_remaining <= 7 %}
+                                            <div class="progress-fill warning" style="width: 90%"></div>
+                                        {% elif days_remaining <= 30 %}
+                                            <div class="progress-fill good" style="width: 70%"></div>
+                                        {% elif days_remaining <= 60 %}
+                                            <div class="progress-fill excellent" style="width: 40%"></div>
+                                        {% else %}
+                                            <div class="progress-fill excellent" style="width: 20%"></div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="progress-text">
+                                        {% if days_remaining < 0 %}
+                                            Overdue
+                                        {% elif days_remaining == 0 %}
+                                            Complete
+                                        {% elif days_remaining <= 7 %}
+                                            Critical
+                                        {% elif days_remaining <= 30 %}
+                                            Soon
+                                        {% else %}
+                                            On Track
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endwith %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if worker.current_probation_period %}
+                            <div class="flex space-x-3">
+                                <a href="{% url 'zone:probation_edit' worker.current_probation_period.id %}" 
+                               class="button-min-default">
+                                <i class="fa fa-pen"></i>
+                            </a>
+                            {% if worker.status == 'probation' and user_is_manager %}
+                                <a href="{% url 'zone:probation_pass' worker.current_probation_period.id %}" 
+                                   class="button-min-primary">
+                                    Pass Probation
+                                </a>
+                            {% endif %}
+                            </div>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </form>
+    </div>
+
+    <!-- Pagination -->
+    {% if probations.has_other_pages %}
+    <div class="mt-3 text-center">
+        {% if probations.has_previous %}
+            <a href="?page={{ probations.previous_page_number }}&{{ request.GET.urlencode }}" 
+               class="btn btn-secondary">‹ Previous</a>
+        {% endif %}
+        
+        <span class="mx-3">Page {{ probations.number }} of {{ probations.paginator.num_pages }}</span>
+        
+        {% if probations.has_next %}
+            <a href="?page={{ probations.next_page_number }}&{{ request.GET.urlencode }}" 
+               class="btn btn-secondary">Next ›</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <h3>No Probation Records</h3>
+        <p>No workers found matching your criteria.</p>
+    </div>
+    {% endif %}
+
+    <!-- JavaScript for bulk actions -->
+    {% if user_is_manager %}
+    <script>
+    function updateBulkActions() {
+        const checkboxes = document.querySelectorAll('.probation-checkbox');
+        const checkedBoxes = document.querySelectorAll('.probation-checkbox:checked');
+        const bulkActions = document.getElementById('bulk-actions');
+        const selectedCount = document.getElementById('selected-count');
+        const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+        const bulkPassBtn = document.getElementById('bulk-pass-btn');
+        const selectAllBtn = document.getElementById('select-all');
+        
+        selectedCount.textContent = `${checkedBoxes.length} selected`;
+        
+        if (checkedBoxes.length > 0) {
+            bulkActions.style.display = 'block';
+            bulkDeleteBtn.disabled = false;
+            bulkPassBtn.disabled = false;
+        } else {
+            bulkActions.style.display = 'none';
+            bulkDeleteBtn.disabled = true;
+            bulkPassBtn.disabled = true;
+        }
+        
+        // Update select all checkbox state
+        if (checkedBoxes.length === 0) {
+            selectAllBtn.indeterminate = false;
+            selectAllBtn.checked = false;
+        } else if (checkedBoxes.length === checkboxes.length) {
+            selectAllBtn.indeterminate = false;
+            selectAllBtn.checked = true;
+        } else {
+            selectAllBtn.indeterminate = true;
+            selectAllBtn.checked = false;
+        }
+    }
+    
+    function toggleSelectAll() {
+        const selectAllBtn = document.getElementById('select-all');
+        const checkboxes = document.querySelectorAll('.probation-checkbox');
+        
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = selectAllBtn.checked;
+        });
+        
+        updateBulkActions();
+    }
+    
+    function clearSelection() {
+        const checkboxes = document.querySelectorAll('.probation-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        updateBulkActions();
+    }
+    
+    function confirmBulkDelete() {
+        const checkedBoxes = document.querySelectorAll('.probation-checkbox:checked');
+        const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+        
+        if (checkedBoxes.length === 0) {
+            alert('Please select probations to delete.');
+            return;
+        }
+        
+        const confirmMessage = `Are you sure you want to delete ${checkedBoxes.length} probation period${checkedBoxes.length !== 1 ? 's' : ''}? This will reset the workers' status to active and cannot be undone.`;
+        
+        if (confirm(confirmMessage)) {
+            // Show loading state
+            bulkDeleteBtn.disabled = true;
+            bulkDeleteBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Deleting...';
+            
+            // Submit form
+            document.getElementById('bulk-form').submit();
+        }
+    }
+    
+    function confirmBulkPass() {
+        const checkedBoxes = document.querySelectorAll('.probation-checkbox:checked');
+        const bulkPassBtn = document.getElementById('bulk-pass-btn');
+        
+        if (checkedBoxes.length === 0) {
+            alert('Please select probations to pass.');
+            return;
+        }
+        
+        const confirmMessage = `Are you sure you want to pass ${checkedBoxes.length} worker${checkedBoxes.length !== 1 ? 's' : ''} from probation? This will change their status to active and cannot be undone.`;
+        
+        if (confirm(confirmMessage)) {
+            // Show loading state
+            bulkPassBtn.disabled = true;
+            bulkPassBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Processing...';
+            
+            // Create a form to submit to batch pass endpoint
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = '{% url "zone:probation_batch_pass" %}';
+            
+            // Add CSRF token
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrfToken;
+            form.appendChild(csrfInput);
+            
+            // Add selected probation IDs
+            checkedBoxes.forEach(checkbox => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'probation_ids';
+                input.value = checkbox.value;
+                form.appendChild(input);
+            });
+            
+            // Submit form
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+    </script>
+    {% endif %}
+</div>
+{% endblock %}

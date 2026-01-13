@@ -1,231 +1,89 @@
-# NGT Budget Control Extension
+# GuanYu - Multi-Tenant Worker Management System
 
-Business Central extension for budget control and management.
 
----
-
-## Coding Standards
-
-This document outlines the coding standards for the **NGTBudgetControl** project to maintain consistency and readability.
-
----
-
-## 1. Project Structure
-
+## Hosts File (Optional)
 ```
-NGTBudgetControl/
-└── src/
-    ├── Codeunits/
-    │   ├── Events/
-    │   │   └── NGT_BudgetPostingEvents.Codeunit.al
-    │   └── Helpers/
-    │       └── NGT_BudgetHelper.Codeunit.al
-    ├── Enums/
-    │   └── NGT_BudgetStatus.Enum.al
-    ├── Extensions/
-    │   ├── Pages/
-    │   │   └── NGT_GLAccountCardExt.PageExtension.al
-    │   └── Tables/
-    │       └── NGT_GLAccountExt.TableExtension.al
-    ├── Pages/
-    │   ├── NGT_BudgetEntryList.Page.al
-    │   └── NGT_BudgetSetup.Page.al
-    ├── PermissionSets/
-    │   └── NGT_BudgetAdmin.PermissionSet.al
-    ├── Reports/
-    │   └── Layouts/
-    │       ├── Excel/
-    │       ├── RDLC/
-    │       └── Word/
-    └── Tables/
-        └── NGT_BudgetEntry.Table.al
+127.0.0.1 kk.localhost
+127.0.0.1 osm.localhost
 ```
 
----
+## Setup
 
-## 2. Naming Conventions
+```bash
+./activate_venv.sh                          # Activate environment (Linux/Mac)
+# OR: activate_venv.bat    
+# source venv/Scripts/activate               # Windows
 
-| Element | Convention | Example |
-|---------|------------|---------|
-| Object Prefix | `NGT_` | `NGT_BudgetEntry` |
-| File/Object Names | PascalCase | `NGT_BudgetHelper.Codeunit.al` |
-| File = Object Name | Must match exactly | Object `NGT_BudgetEntry` → File `NGT_BudgetEntry.Table.al` |
-| Helper Codeunits | Suffix with `Helper` or `Utility` | `NGT_BudgetHelper` |
-| Event Codeunits | Suffix with `Events` or `EventMgmt` | `NGT_BudgetPostingEvents` |
 
----
+pip install -r requirements.txt                             # install all deps
+python tenant_setup.py                                      # Setup database & tenants
+python manage.py setup_initial_access_control --confirm   # Create users/role/permission
 
-## 3. Codeunits
+python load_services_clean.py --delete-existing --all
+ # Generate ready service charge
 
-- **Naming:** Reflect purpose clearly (`NGT_BudgetValidation`, `NGT_BudgetPosting`).
-- **Access:** Use `local procedure` for private helpers.
-- **Structure:** Use `#region` blocks to group related procedures.
-- **Single Responsibility:** Each codeunit should have one clear purpose.
+python master_data.py                          # Create sample master data (Zone 3H, Buildings B1-B20, Floors, HR Department, Positions)
+python master_data.py kk_company               # Create master data for specific tenant
 
-```al
-codeunit 50100 NGT_BudgetHelper {
-    Access = Public;
+# Populate nationality data for multi-tenant setup
+python manage.py populate_nationalities                           # Populate public schema only
+python manage.py tenant_command populate_nationalities --schema=kk_company   # Populate kk_company tenant
+python manage.py tenant_command populate_nationalities --schema=osm_company  # Populate osm_company tenant
 
-    #region Public Methods
-    /// <summary>
-    /// Calculates the remaining budget for the specified G/L Account.
-    /// </summary>
-    /// <param name="GLAccountNo">The G/L Account number.</param>
-    /// <returns>The remaining budget amount.</returns>
-    procedure CalculateRemainingBudget(GLAccountNo: Code[20]): Decimal {
-        // Implementation
-    }
-    #endregion
-
-    #region Private Helpers
-    local procedure GetBudgetAmount(GLAccountNo: Code[20]): Decimal {
-        // Implementation
-    }
-    #endregion
-}
+# Development Server Commands
+python manage.py runserver 0.0.0.0:8000                                           # HTTP server (port 8000)
+source venv/bin/activate && python manage.py runserver_plus --cert-file kk.lyp+4.crt --key-file kk.lyp+4.key 0.0.0.0:8001  # HTTPS server (port 8001)
 ```
 
----
+## Access
+### HTTP (Port 8000)
+- **KK Company**: http://kk.localhost:8000
+- **OSM Company**: http://osm.localhost:8000
+- **Admin**: http://localhost:8000/admin
 
-## 4. Event Subscribers
+### HTTPS (Port 8001)
+- **KK Company**: https://kk.lyp:8001
+- **OSM Company**: https://osm.lyp:8001
+- **Admin**: https://kk.lyp:8001/admin
 
-- **No base object modifications** - use event subscribers only.
-- **Naming:** Prefix event triggers with `On` (e.g., `OnBeforePostGenJnlLine`).
-- **Location:** Store in `src/Codeunits/Events/`.
+## Login
+- **Admin**: `admin` / `admin123`
+- **Managers**: `m1`, `m2` / `manager123`  
+- **Users**: `u1-u15` / `user123`
 
-```al
-codeunit 50101 NGT_BudgetPostingEvents {
-    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Gen. Jnl.-Post Line", 'OnBeforePostGenJnlLine', '', false, false)]
-    local procedure OnBeforePostGenJnlLine(var GenJournalLine: Record "Gen. Journal Line") {
-        // Budget validation logic
-    }
-}
+
+## Master Data Setup
+
+The `master_data.py` script creates sample organizational structure and HR data for testing and development:
+
+```bash
+python master_data.py                    # Create master data for first tenant
+python master_data.py kk_company         # Create master data for specific tenant
 ```
 
----
+**Creates:**
+- **Zone 3H** - Main operational zone
+- **20 Buildings** - B1 through B20 in Zone 3H
+- **400 Floors** - F1 through F20 in each building (20 floors × 20 buildings)
+- **HR Department** - Human Resources department
+- **7 Worker Positions** - Staff categories (Online, Cleaner, Bodyguard, Driver, Translator, Canteen, Other)
 
-## 5. Procedures
+This data is essential for testing the Worker Management, Reports, and Zone/Building/Floor filtering features.
 
-| Guideline | Description |
-|-----------|-------------|
-| Action-based names | `CalculateTotalAmount`, `ValidateBudget`, `GetRemainingBalance` |
-| XML Documentation | Required for all public procedures |
-| Error messages | Descriptive and actionable |
-| Parameters | Use meaningful names, avoid abbreviations |
+## Nationality Data Setup
 
-**Error Message Example:**
-```al
-if RemainingBudget < Amount then
-    Error('Budget exceeded for G/L Account %1. Remaining: %2, Requested: %3. Please adjust the amount or request budget approval.',
-        GLAccountNo, RemainingBudget, Amount);
+The `populate_nationalities` command populates 201 countries and nationalities into the database. Due to multi-tenancy, you need to populate each tenant schema separately:
+
+```bash
+# For multi-tenant setup (required for proper functionality)
+python manage.py tenant_command populate_nationalities --schema=kk_company   # For KK Company tenant
+python manage.py tenant_command populate_nationalities --schema=osm_company  # For OSM Company tenant
+
+# Optional: populate public schema
+python manage.py populate_nationalities                                      # For public schema only
 ```
 
----
+**Important:** When accessing the application via tenant URLs (e.g., http://kk.localhost:8000), the system uses tenant-specific database schemas. If nationalities appear empty in the web interface, it's likely because the tenant schema hasn't been populated yet.
 
-## 6. Documentation
-
-- **XML documentation** required for all public procedures.
-- **Inline comments** only for complex logic.
-- **Self-documenting code** preferred over excessive comments.
-
-```al
-/// <summary>
-/// Validates that sufficient budget exists for the posting.
-/// </summary>
-/// <param name="GLAccountNo">The G/L Account to validate.</param>
-/// <param name="Amount">The amount to be posted.</param>
-/// <param name="PostingDate">The posting date for budget period lookup.</param>
-/// <returns>True if budget is sufficient; otherwise, false.</returns>
-procedure ValidateBudget(GLAccountNo: Code[20]; Amount: Decimal; PostingDate: Date): Boolean {
-    // Implementation
-}
-```
-
----
-
-## 7. Formatting
-
-| Rule | Standard |
-|------|----------|
-| Indentation | 4 spaces per level |
-| Braces | Same line as statements |
-| Line length | Max 120 characters |
-| Blank lines | One between procedures, two between regions |
-
-```al
-procedure ProcessBudgetEntry(var BudgetEntry: Record NGT_BudgetEntry) {
-    if not BudgetEntry.IsValid() then
-        exit;
-
-    BudgetEntry.Validate(Status, BudgetEntry.Status::Approved);
-    BudgetEntry.Modify(true);
-}
-```
-
----
-
-## 8. Tables
-
-- Define primary keys first.
-- Group related fields together.
-- Use field groups for DropDown and Brick layouts.
-- Include audit fields (CreatedBy, CreatedAt, ModifiedBy, ModifiedAt) where appropriate.
-
----
-
-## 9. Permission Sets
-
-- Store in `src/PermissionSets/`.
-- Use clear, role-based names (`NGT_BudgetAdmin`, `NGT_BudgetViewer`).
-- Follow least privilege principle.
-- Document permission scope in XML comments.
-
----
-
-## 10. Performance Best Practices
-
-| Practice | Description |
-|----------|-------------|
-| Use Keys | Define and use appropriate keys for filtering |
-| SetLoadFields | Load only required fields when reading records |
-| Avoid loops | Minimize nested loops; use bulk operations |
-| FindSet vs Find | Use `FindSet` for iteration, `Find('-')` for single record |
-| Filters | Apply filters before `FindSet` to reduce dataset |
-
-```al
-// Good - Uses key and loads only needed fields
-BudgetEntry.SetCurrentKey(GLAccountNo, PostingDate);
-BudgetEntry.SetRange(GLAccountNo, AccountNo);
-BudgetEntry.SetRange(PostingDate, StartDate, EndDate);
-BudgetEntry.SetLoadFields(Amount, Status);
-if BudgetEntry.FindSet() then
-    repeat
-        TotalAmount += BudgetEntry.Amount;
-    until BudgetEntry.Next() = 0;
-```
-
----
-
-## 11. Testing
-
-- Create test codeunits for critical business logic.
-- Use meaningful test procedure names describing the scenario.
-- Follow Arrange-Act-Assert pattern.
-
----
-
-## Quick Reference
-
-```
-Object Types & File Suffixes:
-├── Table          → .Table.al
-├── TableExtension → .TableExtension.al
-├── Page           → .Page.al
-├── PageExtension  → .PageExtension.al
-├── Codeunit       → .Codeunit.al
-├── Report         → .Report.al
-├── Enum           → .Enum.al
-├── EnumExtension  → .EnumExtension.al
-├── PermissionSet  → .PermissionSet.al
-└── Query          → .Query.al
-```
+## Tech Stack
+Django 5.2.1 • PostgreSQL • Bootstrap 5

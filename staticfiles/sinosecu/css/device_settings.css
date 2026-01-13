@@ -1,0 +1,43 @@
+/* Device Settings Page Styles */
+.settings-card {
+    background: white;
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.form-control, .form-select {
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+.form-check {
+    margin-bottom: 15px;
+}
+
+.form-check-input {
+    margin-top: 4px;
+}
+
+.form-check-label {
+    font-weight: 500;
+    color: #555;
+    margin-left: 8px;
+}
+
+.btn-primary {
+    padding: 12px 30px;
+    font-weight: 600;
+} 

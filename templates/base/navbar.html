@@ -1,0 +1,384 @@
+{% load static %}
+
+<!-- <header class="loper-header"> -->
+    <header class="w-full z-10 fixed top-0 left-0 px-4 py-1" style="background-color: #87CEEB;">
+        <div class="w-full flex items-center justify-between ">
+            <!-- logo branch -->
+            <div class="flex items-center space-x-3">
+                <a class="flex items-center space-x-2 text-white font-semibold hover:text-yellow-200 transition-colors duration-200" href="{% url 'dashboard:home' %}">
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <span class="text-sm"><strong>NextHR</strong></span>
+                </a>
+                <button type="button" id="toggleSidebar"
+                    class="px-2 py-1 rounded transition-colors duration-200"
+                    style="margin-left: 8px;"
+                    onmouseover="this.style.backgroundColor='#4FC3F7'"
+                    onmouseout="this.style.backgroundColor='transparent'">
+                    <i class="bi bi-list text-white text-lg"></i>
+                </button>
+
+                <!-- Smart Search box -->
+                <div class="relative" id="smartSearchContainer">
+                    <div class="flex items-center">
+                        <i class="bi bi-search absolute top-1 left-2 text-gray-400"></i>
+                        <input 
+                            type="search" 
+                            placeholder="Search workers, VIPs, employees..." 
+                            class="py-1 pl-8 pr-2 rounded-lg w-96 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            id="smartSearchInput"
+                            autocomplete="off"
+                        >
+                        <div class="absolute top-1 right-2">
+                            <div class="loading-spinner hidden" id="searchLoadingSpinner">
+                                <i class="bi bi-arrow-clockwise animate-spin text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Results Dropdown -->
+                    <div 
+                        class="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-96 overflow-y-auto z-50 hidden"
+                        id="searchResultsDropdown"
+                    >
+                        <!-- Results will be populated by JavaScript -->
+                        <div id="searchResultsContent" class="divide-y divide-gray-100">
+                            <!-- Search results will appear here -->
+                        </div>
+                        
+                        <!-- No results message -->
+                        <div id="noResultsMessage" class="hidden p-4 text-center text-gray-500">
+                            <i class="bi bi-search text-2xl mb-2"></i>
+                            <p class="text-sm">No results found</p>
+                            <p class="text-xs text-gray-400">Try searching by name, ID, or phone number</p>
+                        </div>
+                        
+                        <!-- Search suggestions footer -->
+                        <div id="searchFooter" class="hidden p-3 bg-gray-50 border-t border-gray-100 text-xs text-gray-500">
+                            <div class="flex justify-between items-center">
+                                <span>Type 2+ characters to search</span>
+                                <div class="flex items-center space-x-3">
+                                    <span class="flex items-center">
+                                        <kbd class="px-1 py-0.5 bg-gray-200 rounded text-xs">↑↓</kbd>
+                                        <span class="ml-1">Navigate</span>
+                                    </span>
+                                    <span class="flex items-center">
+                                        <kbd class="px-1 py-0.5 bg-gray-200 rounded text-xs">Enter</kbd>
+                                        <span class="ml-1">Select</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+           
+            <div class="flex items-center space-x-3">
+                <!-- Notification Icons -->
+                <div>
+                    <div class="dropdown notification-dropdown-container hidden">
+                        <button class="position-relative px-3 py-1 rounded" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                onmouseover="this.style.backgroundColor='#4FC3F7'"
+                                onmouseout="this.style.backgroundColor='transparent'">
+                            <i class="bi bi-bell text-white text-lg"></i>
+                            {% if unread_notifications_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                {{ unread_notifications_count }}
+                                <span class="visually-hidden">unread notifications</span>
+                            </span>
+                            {% endif %}
+                        </button>
+                        
+                        <div class="dropdown-menu dropdown-menu-end notification-dropdown-minimal" style="width: 320px; max-height: 400px; border: none; border-radius: 8px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); overflow: hidden; padding: 0;">
+                            <!-- Header -->
+                            <div class="notification-dropdown-header">
+                                <div class="notification-dropdown-title">
+                                    <i class="bi bi-bell-fill"></i>
+                                    Notifications
+                                </div>
+                                {% if unread_notifications_count > 0 %}
+                                <div class="notification-dropdown-badge">{{ unread_notifications_count }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Quick Action -->
+                            {% if unread_notifications_count > 0 %}
+                            <div class="notification-dropdown-action">
+                                <button class="mark-all-read-btn" onclick="markAllNotificationsRead()">
+                                    <i class="bi bi-check-all"></i>
+                                    Mark all read
+                                </button>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Notification List -->
+                            <div class="notification-dropdown-list">
+                                {% if user_notifications %}
+                                    {% for notification in user_notifications %}
+                                    <div class="notification-dropdown-item {% if not notification.is_read %}unread{% endif %}" onclick="window.location.href='/notifications/{{ notification.id }}/'">
+                                        <div class="notification-dropdown-icon {{ notification.priority }}">
+                                            {% if notification.notification_type == 'probation_ending' or notification.notification_type == 'probation_overdue' %}
+                                                <i class="bi bi-clock-fill"></i>
+                                            {% elif notification.notification_type == 'document_expiring' or notification.notification_type == 'document_expired' %}
+                                                <i class="bi bi-file-earmark-text-fill"></i>
+                                            {% elif notification.notification_type == 'worker_created' %}
+                                                <i class="bi bi-person-plus-fill"></i>
+                                            {% elif notification.notification_type == 'system_alert' %}
+                                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                            {% else %}
+                                                <i class="bi bi-bell-fill"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div class="notification-dropdown-content">
+                                            <div class="notification-dropdown-text">
+                                                <div class="notification-dropdown-subject">{{ notification.title|truncatechars:45 }}</div>
+                                                <div class="notification-dropdown-message">{{ notification.message|truncatechars:65 }}</div>
+                                            </div>
+                                            <div class="notification-dropdown-meta">
+                                                <span class="notification-dropdown-time">
+                                                    <i class="bi bi-clock"></i>
+                                                    {{ notification.created_at|timesince }} ago
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="notification-dropdown-arrow">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="notification-dropdown-empty">
+                                        <i class="bi bi-bell-slash"></i>
+                                        <div class="empty-title">No notifications</div>
+                                        <div class="empty-subtitle">You're all caught up!</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Footer -->
+                            <div class="notification-dropdown-footer">
+                                <a href="{% url 'notification_list' %}" class="view-all-btn">
+                                    <i class="bi bi-arrow-right"></i>
+                                    View All Notifications
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Notification Icons -->
+
+                <!-- User Profile -->
+                <div class="dropdown">
+                    <button class="btn btn-link p-0 d-flex align-items-center text-white text-decoration-none" 
+                            type="button" 
+                            id="userDropdownButton" 
+                            data-bs-toggle="dropdown" 
+                            aria-expanded="false"
+                            style="border: none; background: none;">
+                        {% if user.role_assignment.profile_photo %}
+                            <img src="{{ user.role_assignment.profile_photo.url }}" 
+                                 alt="Profile" 
+                                 class="rounded-circle me-2"
+                                 style="width: 28px; height: 28px; object-fit: cover;">
+                        {% else %}
+                            <img src="{% static 'images/default-avatar.svg' %}" 
+                                 alt="Profile" 
+                                 class="rounded-circle me-2 border"
+                                 style="width: 28px; height: 28px; object-fit: cover;">
+                        {% endif %}
+                        
+                        <div class="d-flex flex-column align-items-start me-2">
+                            <span class="text-white fw-medium" style="font-size: 10px; line-height: 1;">
+                                {{ user.get_full_name|default:user.username }}
+                            </span>
+                            <span class="text-light opacity-75" style="font-size: 9px; line-height: 1;">
+                                {% if user.role_assignment.role %}
+                                    {{ user.role_assignment.role.name }}
+                                {% else %}
+                                    User
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <i class="bi bi-chevron-down text-white" style="font-size: 12px;"></i>
+                    </button>
+                    
+                    <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width: 200px;">
+                        <li class="px-3 py-2 bg-light border-bottom">
+                            <strong class="d-block" style="font-size: 13px;">{{ user.get_full_name|default:user.username }}</strong>
+                            <small class="text-muted">{{ user.email|default:"No email" }}</small>
+                        </li>
+                        <li><a class="dropdown-item py-2" href="{% url 'user_management:user_profile' %}">
+                            <i class="bi bi-person me-2"></i>Profile
+                        </a></li>
+                        {% if user_is_manager_or_admin %}
+                        <li><a class="dropdown-item py-2" href="{% url 'dashboard:settings' %}">
+                            <i class="bi bi-gear me-2"></i>Settings
+                        </a></li>
+                        {% endif %}
+                        <li class="hidden"><a class="dropdown-item py-2" href="#">
+                            <i class="bi bi-question-circle me-2"></i>Help
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                            <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                        </a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+    {% comment %} <div class="header-container">
+        <!-- Left Side: Menu & Brand -->
+        <div class="header-left">
+            <button class="menu-toggle" type="button" id="menu-toggle-btn">
+                <i class="bi bi-list"></i>
+            </button>
+            <a class="brand-logo" href="{% url 'dashboard:home' %}">
+                <i class="fas fa-star"></i>
+                <span class="brand-name">{{ tenant_name }} Management</span>
+            </a>
+        </div>
+        
+        <!-- Center: Search Bar -->
+        <div class="header-center">
+            <div class="main-search">
+                <i class="bi bi-search"></i>
+                <input type="search" placeholder="Search" class="search-field">
+            </div>
+        </div>
+        
+        <!-- Right Side: Actions & User -->
+        <div class="header-right">
+          <!-- Notification Icons -->
+            
+            <div class="dropdown notification-dropdown-container">
+                <button class="nav-icon-btn position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-bell"></i>
+                    {% if unread_notifications_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ unread_notifications_count }}
+                        <span class="visually-hidden">unread notifications</span>
+                    </span>
+                    {% endif %}
+                </button>
+                
+                <div class="dropdown-menu dropdown-menu-end notification-dropdown-minimal" style="width: 320px; max-height: 400px; border: none; border-radius: 8px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); overflow: hidden; padding: 0;">
+                    <!-- Header -->
+                    <div class="notification-dropdown-header">
+                        <div class="notification-dropdown-title">
+                            <i class="bi bi-bell-fill"></i>
+                            Notifications
+                        </div>
+                        {% if unread_notifications_count > 0 %}
+                        <div class="notification-dropdown-badge">{{ unread_notifications_count }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Quick Action -->
+                    {% if unread_notifications_count > 0 %}
+                    <div class="notification-dropdown-action">
+                        <button class="mark-all-read-btn" onclick="markAllNotificationsRead()">
+                            <i class="bi bi-check-all"></i>
+                            Mark all read
+                        </button>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Notification List -->
+                    <div class="notification-dropdown-list">
+                        {% if user_notifications %}
+                            {% for notification in user_notifications %}
+                            <div class="notification-dropdown-item {% if not notification.is_read %}unread{% endif %}" onclick="window.location.href='/notifications/{{ notification.id }}/'">
+                                <div class="notification-dropdown-icon {{ notification.priority }}">
+                                    {% if notification.notification_type == 'probation_ending' or notification.notification_type == 'probation_overdue' %}
+                                        <i class="bi bi-clock-fill"></i>
+                                    {% elif notification.notification_type == 'document_expiring' or notification.notification_type == 'document_expired' %}
+                                        <i class="bi bi-file-earmark-text-fill"></i>
+                                    {% elif notification.notification_type == 'worker_created' %}
+                                        <i class="bi bi-person-plus-fill"></i>
+                                    {% elif notification.notification_type == 'system_alert' %}
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-bell-fill"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="notification-dropdown-content">
+                                    <div class="notification-dropdown-text">
+                                        <div class="notification-dropdown-subject">{{ notification.title|truncatechars:45 }}</div>
+                                        <div class="notification-dropdown-message">{{ notification.message|truncatechars:65 }}</div>
+                                    </div>
+                                    <div class="notification-dropdown-meta">
+                                        <span class="notification-dropdown-time">
+                                            <i class="bi bi-clock"></i>
+                                            {{ notification.created_at|timesince }} ago
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="notification-dropdown-arrow">
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="notification-dropdown-empty">
+                                <i class="bi bi-bell-slash"></i>
+                                <div class="empty-title">No notifications</div>
+                                <div class="empty-subtitle">You're all caught up!</div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="notification-dropdown-footer">
+                        <a href="{% url 'notification_list' %}" class="view-all-btn">
+                            <i class="bi bi-arrow-right"></i>
+                            View All Notifications
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+
+            
+            <!-- User Profile -->
+            <div class="user-profile-section">
+                <button class="user-profile-btn" type="button" data-bs-toggle="dropdown">
+                    {% if user.role_assignment.profile_photo %}
+                        <img src="{{ user.role_assignment.profile_photo.url }}" 
+                             alt="Profile" class="profile-avatar">
+                    {% else %}
+                        <img src="{% static 'images/default-avatar.svg' %}" 
+                             alt="Profile" class="profile-avatar">
+                    {% endif %}
+                    <div class="user-details">
+                        <span class="user-display-name">{{ user.get_full_name|default:user.username }}</span>
+                        <span class="user-role">
+                            {% if user.role_assignment.role %}
+                                {{ user.role_assignment.role.name }}
+                            {% else %}
+                                User
+                            {% endif %}
+                        </span>
+                    </div>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end user-dropdown-minimal">
+                    <li class="user-info-minimal">
+                        <strong>{{ user.get_full_name|default:user.username }}</strong>
+                        <small>{{ user.email|default:"No email" }}</small>
+                    </li>
+                    <li><a class="dropdown-item-minimal" href="{% url 'user_management:user_profile' %}"><i class="bi bi-person"></i>Profile</a></li>
+                    <li><a class="dropdown-item-minimal" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i>Login / Switch Account</a></li>
+                    {% if user_is_manager_or_admin %}
+                    <li><a class="dropdown-item-minimal" href="{% url 'dashboard:settings' %}"><i class="bi bi-gear"></i>Settings</a></li>
+                    {% endif %}
+                    <li><a class="dropdown-item-minimal" href="#"><i class="bi bi-question-circle"></i>Help</a></li>
+                    <li><a class="dropdown-item-minimal logout-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i>Sign Out</a></li>
+                </ul>
+            </div>
+        </div>
+    </div> {% endcomment %}
+</header>

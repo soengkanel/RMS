@@ -1,0 +1,121 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Create New Form{% endblock %}
+
+{% block main_class %}col-md-10 ms-sm-auto col-lg-10{% endblock %}
+
+
+
+{% block page_title %}Create New Form{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-plus-circle me-2"></i>
+                    Form Details
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Form Title *</label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               placeholder="Enter form title" required>
+                        <div class="form-text">Choose a descriptive title for your form</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" 
+                                  rows="3" placeholder="Describe what this form is for (optional)"></textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-arrow-right me-1"></i>
+                            Create & Build Form
+                        </button>
+                        <a href="{% url 'eform:form_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-templates me-2"></i>
+                    Quick Start Templates
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if templates %}
+                    <p class="text-muted small mb-3">
+                        Start with a pre-built template to save time
+                    </p>
+                    
+                    {% regroup templates by category as template_groups %}
+                    {% for group in template_groups %}
+                        <h6 class="text-primary">{{ group.grouper }}</h6>
+                        <div class="list-group mb-3">
+                            {% for template in group.list %}
+                                <a href="#" class="list-group-item list-group-item-action template-item" 
+                                   data-template-id="{{ template.id }}">
+                                    <div class="fw-bold">{{ template.name }}</div>
+                                    <small class="text-muted">{{ template.description|truncatechars:60 }}</small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-file-alt fa-2x text-muted mb-2"></i>
+                        <p class="text-muted small mb-0">No templates available</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Getting Started
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="small">
+                    <p><strong>Step 1:</strong> Give your form a title and description</p>
+                    <p><strong>Step 2:</strong> Use the form builder to add fields</p>
+                    <p><strong>Step 3:</strong> Configure settings and publish</p>
+                    <p><strong>Step 4:</strong> Share your form link</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.template-item').click(function(e) {
+        e.preventDefault();
+        
+        // Here you could implement template loading functionality
+        // For now, just show a message
+        alert('Template functionality coming soon!');
+    });
+});
+</script>
+{% endblock %} 
