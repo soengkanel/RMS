@@ -1,6 +1,6 @@
 {
-    "id": "ced3bb5f-25da-4b2c-8778-38ea4b4859a1",
-    "name": "NG Extension",
+    "id": "8f1d8f67-3f3d-4e1a-9c7f-2b6c7e4a0d41",
+    "name": "NGT Budget Control",
     "publisher": "Next Generation Technology",
     "version": "27.1.104.0",
     "brief": "",
@@ -23,7 +23,7 @@
     "application": "27.0.0.0",
     "idRanges": [
         {
-            "from": 50000,
+            "from": 64000,
             "to": 65400
         }
     ],
